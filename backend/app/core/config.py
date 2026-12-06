@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     seed_demo_data: bool = True
     api_key: SecretStr | None = None
     cloud_demo_password: SecretStr | None = None
+    cloud_demo_public: bool = False
+    public_demo_search_24h_limit: int = Field(default=60, ge=0, le=200)
+    public_demo_max_sessions: int = Field(default=64, ge=1, le=128)
+    public_demo_session_seconds: int = Field(default=7200, ge=60, le=14400)
     host: Literal["127.0.0.1", "localhost", "0.0.0.0"] = "127.0.0.1"
     port: int = Field(default=8000, ge=1024, le=65535)
     log_level: Literal["INFO", "WARNING", "ERROR", "DEBUG"] = "INFO"
@@ -69,11 +73,18 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.cloud_demo_public and self.app_env != "cloud_demo":
+            raise ValueError("公开评审模式仅适用于 cloud_demo")
         if self.app_env == "cloud_demo":
-            if self.cloud_demo_password is None or len(self.cloud_demo_password.get_secret_value()) < 24:
-                raise ValueError("云端演示必须配置至少24字符的 CLOUD_DEMO_PASSWORD")
             if self.api_key:
-                raise ValueError("云端演示使用浏览器登录，不使用 API_KEY")
+                raise ValueError("云端演示不使用 API_KEY")
+            if self.cloud_demo_public:
+                if not self.seed_demo_data or not self.zhihu_demo_fallback:
+                    raise ValueError("公开评审必须启用演示数据和本地降级")
+                if self.ai_enabled and self.ai_provider != "zhida":
+                    raise ValueError("公开评审仅允许有额度保护的知乎直答")
+            elif self.cloud_demo_password is None or len(self.cloud_demo_password.get_secret_value()) < 24:
+                raise ValueError("云端演示必须配置至少24字符的 CLOUD_DEMO_PASSWORD")
         if self.app_env == "production":
             if self.seed_demo_data:
                 raise ValueError("正式环境必须关闭测试客户初始化")

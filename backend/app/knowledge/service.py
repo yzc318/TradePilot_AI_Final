@@ -144,6 +144,10 @@ def ai_status(settings, refresh_quota=False):
               "quota_status": "NOT_REQUESTED", "zhihu_search_remaining": None, "zhida_remaining": None, "fallback_code": None}
     if refresh_quota:
         try:
+            if settings.cloud_demo_public:
+                from app.core.public_demo import take_external_budget
+                if not take_external_budget(settings, "quota_status", 120):
+                    raise AIError("AI_RATE_LIMIT")
             rows = quota_rows(secret, min(3.0, settings.zhihu_timeout_seconds))
             for apiid, field in [("zhihu_search", "zhihu_search_remaining"), ("zhida_openai", "zhida_remaining")]:
                 matches = [r.get("RemainingQuota") for r in rows if r.get("APIID") == apiid]

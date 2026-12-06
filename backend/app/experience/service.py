@@ -1,4 +1,5 @@
 import re
+from threading import Lock
 from datetime import datetime, timezone
 
 from app.core.degradation import build_degradation
@@ -23,6 +24,7 @@ _LATIN = re.compile(r"[a-z0-9]{2,}")
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 
 _cache: TTLCache | None = None
+_public_search_lock = Lock()
 
 
 def reset_cache() -> None:
@@ -219,8 +221,8 @@ def search(body: ExperienceSearchRequest, settings=None, client=None) -> dict:
     if cached is not None:
         return _remote_response(cached, True, age, ttl_seconds, retrieved_at)
 
-    try:
-        items = search_zhihu(
+    def remote():
+        return search_zhihu(
             remote_query,
             min(body.limit, settings.zhihu_search_count),
             secret,
@@ -228,6 +230,35 @@ def search(body: ExperienceSearchRequest, settings=None, client=None) -> dict:
             settings.zhihu_timeout_seconds,
             client=client,
         )
+
+    try:
+        if getattr(settings, "cloud_demo_public", False):
+            from app.core.public_demo import take_external_budget
+            from app.advice.zhida_provider import quota_rows
+            from app.advice.provider import AIError
+            # Fail closed on missing quota, busy service or exhausted local budget.
+            if not _public_search_lock.acquire(blocking=False):
+                return fallback("ZHIHU_RATE_LIMIT")
+            try:
+                cached, age = cache.get(key)
+                if cached is not None:
+                    return _remote_response(cached, True, age, ttl_seconds, retrieved_at)
+                if not take_external_budget(settings, "search", settings.public_demo_search_24h_limit):
+                    return fallback("ZHIHU_RATE_LIMIT")
+                try:
+                    rows = quota_rows(secret, min(3.0, settings.zhihu_timeout_seconds))
+                except AIError:
+                    return fallback("ZHIHU_RATE_LIMIT")
+                remaining = [row.get("RemainingQuota") for row in rows if row.get("APIID") == "zhihu_search"]
+                if len(remaining) != 1 or type(remaining[0]) is not int or remaining[0] <= 0:
+                    return fallback("ZHIHU_RATE_LIMIT")
+                items = remote()
+                if items:
+                    cache.set(key, items)
+            finally:
+                _public_search_lock.release()
+        else:
+            items = remote()
     except ZhihuError as exc:
         return fallback(exc.code)
 

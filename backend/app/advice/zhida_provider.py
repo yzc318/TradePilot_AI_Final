@@ -117,6 +117,10 @@ def _reserve(settings, secret, transport):
             if con.execute("SELECT 1 FROM attempts WHERE finished_at IS NULL AND attempted_at > ? LIMIT 1", (now - PENDING_SECONDS,)).fetchone():
                 raise AIError("AI_ZHIDA_BUSY")
             # Serialize preflight and reserve; do not race another local worker for the last call.
+            if settings.cloud_demo_public:
+                from app.core.public_demo import take_external_budget
+                if not take_external_budget(settings, "zhida_preflight", 200):
+                    raise AIError("AI_RATE_LIMIT")
             rows = quota_rows(secret, min(3.0, settings.ai_timeout_seconds), transport)
             rows = [row for row in rows if row["APIID"] == "zhida_openai"]
             if len(rows) != 1:
