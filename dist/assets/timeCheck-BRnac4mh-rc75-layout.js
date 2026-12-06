@@ -1,0 +1,1 @@
+import{l as e}from"./index-3YVkzLL7-rc73-rc75-layout.js";async function s(r){var a;const t=await e.post("/customer/time-check",r);if(!t.data.success||!t.data.data)throw new Error(((a=t.data.error)==null?void 0:a.message)||"联系时机判断失败");return t.data.data}export{s as checkContactTiming};
