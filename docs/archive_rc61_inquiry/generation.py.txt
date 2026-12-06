@@ -1,0 +1,52 @@
+"""Safe inquiry realization: the provider can select an approved structure, not create facts."""
+import json
+import re
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, ValidationError
+from app.advice.provider import AIError
+
+PROMPT_VERSION = "tradepilot-inquiry-v2.0"
+SYSTEM_PROMPT = """你是 TradePilot AI 的外贸询盘回复助手。输入仅含后端给出的意图类别、已知字段标记、缺项类别、参考资料有无及语言。
+从 A、B、C 三种经过审核的摘要、回复结构、注意事项排序方案中选一个最适合当前场景的方案。
+A：先概括需求，再确认缺项，适合明确询价或采购。B：先确认关键信息，再复述需求，适合规格不明、样品或跟进。C：简洁礼貌，突出人工核对，适合信息不足。
+只返回一个编号 A/B/C，或严格 JSON {"choice":"A"}。不得添加任何自由文本、价格、库存、日期、产品、规则状态、证据或链接。
+最终摘要、可复制商务回复和注意事项由服务器根据原文与批准方案生成；你不能改动任何业务事实。"""
+class Choice(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    choice: Literal["A", "B", "C"]
+
+def messages_for(structured, language, has_knowledge, has_experience):
+    known = {
+        "product": bool(structured["product"]),
+        "quantity": structured["quantity"]["value"] is not None,
+        "delivery": bool(structured["delivery_date"] or structured["delivery_text"]),
+        "price": bool(structured["price"]["text"]),
+        "trade_term": bool(structured["trade_term"]),
+        "destination": bool(structured["destination"]),
+        "specifications": bool(structured["specifications"]),
+    }
+    payload = {"intent": structured["intent"], "known_fields": known, "language": language,
+               "has_knowledge_reference": bool(has_knowledge), "has_experience_reference": bool(has_experience)}
+    return [{"role":"system","content":SYSTEM_PROMPT},
+            {"role":"user","content":json.dumps(payload, ensure_ascii=False)}]
+
+def _unique(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError("duplicate")
+        out[k] = v
+    return out
+
+def choose(raw):
+    if not isinstance(raw, str) or len(raw) > 512:
+        raise AIError("AI_BAD_OUTPUT")
+    raw = raw.strip()
+    fence = re.fullmatch(r"```(?:json|text)?\s*\n(.*?)\n```", raw, flags=re.DOTALL | re.IGNORECASE)
+    if fence:
+        raw = fence.group(1).strip()
+    try:
+        obj = {"choice": raw} if raw in {"A", "B", "C"} else json.loads(raw, object_pairs_hook=_unique)
+        return Choice.model_validate(obj).choice
+    except (ValueError, TypeError, ValidationError, RecursionError):
+        raise AIError("AI_BAD_OUTPUT") from None

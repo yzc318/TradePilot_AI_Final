@@ -1,0 +1,5 @@
+const messages: Record<string, string> = {"AI_DISABLED":"外部 AI 未启用，请在启动器配置后重启服务","AI_MISSING_KEY":"未配置当前模型所需的授权密钥","AI_MODEL_MISMATCH":"模型与服务提供方不匹配","AI_MODEL_NOT_FOUND":"服务方未提供所选模型","AI_AUTH_ERROR":"授权失败，请检查密钥及接口权限","AI_RATE_LIMIT":"外部接口限流，请稍后再试","AI_BALANCE_ERROR":"外部服务余额不足","AI_ZHIDA_LOCAL_LIMIT":"本地直答 24 小时调用上限已达到","AI_ZHIDA_QUOTA_EXHAUSTED":"知乎直答官方额度已用完","AI_ZHIDA_QUOTA_UNAVAILABLE":"无法核验知乎直答额度，为避免超额已停止调用","AI_ZHIDA_LEDGER_UNAVAILABLE":"本地额度记录不可用，已停止调用","AI_ZHIDA_BUSY":"已有直答请求正在处理，请勿重复提交","AI_BUSY":"外部 AI 正在处理其他请求","AI_TIMEOUT":"外部模型响应超时","AI_NETWORK_ERROR":"无法连接外部服务，请检查网络","AI_HTTP_ERROR":"外部服务返回异常","AI_BAD_OUTPUT":"模型输出未能对应合法候选；请到 AI 配置与额度查看直答原文（无需重试）","AI_BAD_ENVELOPE":"模型响应格式异常","AI_INCOMPLETE":"模型响应未完整结束","AI_EMPTY_OUTPUT":"模型未返回有效内容","AI_RESPONSE_TOO_LARGE":"模型返回内容超出安全限制","AI_UNAVAILABLE":"外部服务暂不可用","PRIVATE_DOCUMENTS_LOCAL_ONLY":"命中非演示资料，仅在本地处理，未发送给外部 AI"}
+export function aiFallback(code?: string | null): string {
+  if (!code) return ''
+  return (messages[code] || '外部服务未采用') + '（' + code + '）'
+}

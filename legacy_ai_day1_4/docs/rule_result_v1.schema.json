@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TradePilot AI RuleResult V1",
+  "type": "object",
+  "required": [
+    "status",
+    "data_quality",
+    "reasons"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "BLUE",
+        "YELLOW",
+        "RED",
+        "UNKNOWN"
+      ]
+    },
+    "data_quality": {
+      "enum": [
+        "verified",
+        "partial",
+        "unknown"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      }
+    },
+    "checked_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "local_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "timezone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "reason_codes": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]{1,64}$"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "utc_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "utc_offset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[+-](?:(?:0[0-9]|1[0-3]):[0-5][0-9]|14:00)$"
+    },
+    "source_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source_timezone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "requested_local_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?$"
+    },
+    "time_resolution": {
+      "enum": [
+        "valid",
+        "ambiguous",
+        "nonexistent",
+        "unknown",
+        null
+      ]
+    },
+    "dst_state": {
+      "enum": [
+        "dst",
+        "standard",
+        "not_applicable",
+        "unknown",
+        null
+      ]
+    },
+    "dst_fold": {
+      "enum": [
+        0,
+        1,
+        null
+      ]
+    },
+    "crosses_date": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rule_effective_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "rule_expires_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "rule_time_state": {
+      "enum": [
+        "effective",
+        "not_yet_effective",
+        "expired",
+        "unknown",
+        null
+      ]
+    }
+  }
+}

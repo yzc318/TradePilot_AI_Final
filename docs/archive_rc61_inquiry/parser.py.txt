@@ -1,0 +1,299 @@
+"""Deterministic inquiry extraction used when AI is unavailable or its output is rejected.
+
+Only facts literally present in the text are captured; anything missing stays None and is
+surfaced as a pending item instead of being guessed. The goal is a clean, readable draft:
+never return a whole sentence as the product name.
+"""
+import re
+from datetime import date
+
+_UNIT_EN = (
+    r"(?:pcs|pieces?|units?|sets?|cartons?|boxes?|containers?|tons?|kgs?|kilograms?"
+    r"|samples?|pairs?|rolls?|sheets?)"
+)
+_UNIT_ZH = r"(?:件|个|套|台|箱|吨|公斤|千克|只|条|支|双|卷|张)"
+
+_QTY_EN = re.compile(r"(?<![\d.])(\d{1,3}(?:[,\s]\d{3})+|\d+)\s*(" + _UNIT_EN + r")\b", re.IGNORECASE)
+_QTY_ZH = re.compile(r"(?<![\d.])(\d{1,3}(?:,\d{3})+|\d+)\s*(" + _UNIT_ZH + r")")
+
+_PRICE_SYMBOL = re.compile(r"(USD|US\$|EUR|CNY|RMB|\$|€|¥)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+_PRICE_SUFFIX = re.compile(r"(\d+(?:\.\d+)?)\s*(USD|EUR|CNY|RMB)\b", re.IGNORECASE)
+_PRICE_CNY = re.compile(r"(\d+(?:\.\d+)?)\s*元")
+_PRICE_UNIT = re.compile(
+    r"(?:/|per\s+|每\s*)(pc|pcs|piece|unit|set|kg|ton|件|个|套|台|箱|吨)", re.IGNORECASE
+)
+
+_DATE_ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+_DATE_ZH = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
+_DATE_MONTH = re.compile(
+    r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?",
+    re.IGNORECASE,
+)
+_WITHIN = re.compile(r"within\s+(\d+)\s+(days?|weeks?)", re.IGNORECASE)
+_RELATIVE = re.compile(r"\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)\b", re.IGNORECASE)
+
+_TRADE_TERM = re.compile(r"\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b", re.IGNORECASE)
+# 只有这类术语后面跟的地名才是目的地；FOB 后面是起运港，不能当目的地。
+_DEST_TERMS = r"(?:CIF|CFR|CNF|CPT|CIP|DAP|DPU|DDP)"
+_DEST_AFTER_TERM = re.compile(
+    r"\b" + _DEST_TERMS + r"\s+([A-Za-z\u4e00-\u9fff][A-Za-z\u4e00-\u9fff\s\-]{1,30})",
+    re.IGNORECASE,
+)
+_DESTINATION = re.compile(
+    r"(?:ship(?:ped|ping)?\s+to|deliver(?:y|ed)?\s+to|destination[:\s]+)\s*([A-Za-z\u4e00-\u9fff][A-Za-z\u4e00-\u9fff\s\-]{1,40})",
+    re.IGNORECASE,
+)
+
+# 产品名候选：按可信度从高到低尝试，命中即用。
+_PRODUCT_PATTERNS = (
+    re.compile(
+        r"(?:interested in|looking for|in the market for)\s+(?:(?:purchasing|buying|ordering)\s+)?"
+        r"(?:\d[\d,]*\s*" + _UNIT_EN + r"\s+(?:of\s+)?)?([^,.;，。；\n?!]{2,80})",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:quote|quotation|prices?|pricing|inquiry|enquiry|offer)\s+(?:for|on|of|about)?\s*"
+        r"(?:\d[\d,]*\s*" + _UNIT_EN + r"\s+(?:of\s+)?)?([^,.;，。；\n?!]{2,80})",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:need|needs|want|wants|require|requires|purchase|purchasing|buy|buying|order(?:ed)?)\s+"
+        r"(?:\d[\d,]*\s*" + _UNIT_EN + r"\s+(?:of\s+)?)?([^,.;，。；\n?!]{2,80})",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b\d[\d,]*\s*" + _UNIT_EN + r"\s+(?:of\s+)?([^,.;，。；\n?!]{2,80})",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:采购|需要|询价|订购|购买|要买)\s*(?:\d[\d,]*\s*" + _UNIT_ZH + r"\s*)?([^,.;，。；\n?!]{2,80})"
+    ),
+)
+_PRODUCT_LEAD = re.compile(r"^(?:the|a|an|your|our|some|this|that)\s+", re.IGNORECASE)
+_PRODUCT_QTY_PREFIX = re.compile(
+    r"^\d[\d,]*\s*" + _UNIT_EN + r"\s*(?:of\s+)?|^\d[\d,]*\s*" + _UNIT_ZH + r"\s*",
+    re.IGNORECASE,
+)
+_PRODUCT_VERB = re.compile(r"^(?:采购|需要|询价|购买|订购|一批|若干|要)\s*")
+_PRODUCT_CUT = re.compile(
+    r"\s*(?:"
+    r"\d[\d,]*\s*(?:" + _UNIT_EN + r"|" + _UNIT_ZH + r")"          # 数量必须带数字，避免「支架」被「支」截断
+    r"|\b(?:at|with|in|for|before|after|by|until|within|next|last|this)\b"
+    r"|\b(?:EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b"
+    r"|\b(?:USD|EUR|CNY|RMB)\b|\d"
+    r").*$",
+    re.IGNORECASE,
+)
+_BAD_PRODUCT = re.compile(
+    r"^(?:where|when|why|how|what|which|who|please|kindly|is|are|was|were|do|does|did|"
+    r"can|could|would|should|will|send|give|tell|let|best|"
+    r"them|they|it|its|that|these|those|us|me|him|her|"
+    r"delivery|shipping|payment|price|prices|quotation|quote|samples?|discount|"
+    r"catalog(?:ue)?|details|information|info|moq|lead\s*time)\b",
+    re.IGNORECASE,
+)
+
+_SPEC_SIZE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:ml|l|g|kg|mm|cm|m|oz|inch|in)\b", re.IGNORECASE)
+_SPEC_FINISH = re.compile(r"\b(?:matte|glossy|brushed|polished|satin)\s+finish\b", re.IGNORECASE)
+_SPEC_LOGO = re.compile(r"\b(?:laser|silk[- ]?screen|embossed|printed)\s+logo\b", re.IGNORECASE)
+_SPEC_ZH = re.compile(r"(?:材质|颜色|尺寸|包装|规格)\s*[:：]?\s*([^,.;，。；\n]{1,20})")
+
+_INTENT_PATTERNS = (
+    ("FOLLOW_UP", re.compile(
+        r"\bwhere\s+(?:is|are)\b|\bany\s+update|\bstatus\s+of\b|\bnot\s+(?:yet\s+)?received\b"
+        r"|\bstill\s+(?:nothing|waiting)\b|催|进度|还没收到|何时发货|什么时候发货",
+        re.IGNORECASE,
+    )),
+    ("SAMPLE", re.compile(r"\bsamples?\b|样品|打样|样板", re.IGNORECASE)),
+    ("QUOTE", re.compile(r"\bquote|\bquotation|\bprices?\b|\bpricing\b|报价|询价|价格", re.IGNORECASE)),
+    ("ORDER", re.compile(
+        r"\border(?:ed|ing)?\b|\bpurchas\w*|\bbuy\w*|\bneed\w*\b|\brequire\w*\b|\bwant\w*\b|"
+        r"采购|订购|购买|需要|下单",
+        re.IGNORECASE,
+    )),
+)
+
+_CURRENCY = {"$": "USD", "us$": "USD", "usd": "USD", "€": "EUR", "eur": "EUR", "¥": "CNY", "rmb": "CNY", "cny": "CNY"}
+_BOUNDARY = ",.;，。；\n"
+
+
+def _intent(text: str) -> str:
+    """只做粗分类，给页面一个「客户想干什么」的标签；判不准就 OTHER。"""
+    for label, pattern in _INTENT_PATTERNS:
+        if pattern.search(text):
+            return label
+    return "OTHER"
+
+
+def _quantity(text: str):
+    match = _QTY_EN.search(text) or _QTY_ZH.search(text)
+    if not match:
+        return None, None, None
+    raw = re.sub(r"[,\s]", "", match.group(1))
+    try:
+        value = int(raw)
+    except ValueError:
+        return None, None, match.group(0).strip()
+    return value, match.group(2).strip(), match.group(0).strip()
+
+
+def _price(text: str):
+    match = _PRICE_SYMBOL.search(text)
+    if match:
+        value, currency = match.group(2), match.group(1)
+    else:
+        match = _PRICE_SUFFIX.search(text) or _PRICE_CNY.search(text)
+        if match is None:
+            return None, None, None, None
+        value = match.group(1)
+        currency = match.group(2) if len(match.groups()) >= 2 else "CNY"
+    code = _CURRENCY.get(currency.lower(), currency.upper())
+    unit_match = _PRICE_UNIT.search(text)
+    unit = unit_match.group(1) if unit_match else None
+    text_value = f"{code} {value}" + (f"/{unit}" if unit else "")
+    return value, code, unit, text_value
+
+
+def _delivery(text: str):
+    """delivery_text 只放日期本身，不把整段上下文带出来。"""
+    match = _DATE_ISO.search(text)
+    if match:
+        try:
+            parsed = date(int(match.group(1)), int(match.group(2)), int(match.group(3))).isoformat()
+        except ValueError:
+            parsed = None
+        return parsed, match.group(0)
+    match = _DATE_ZH.search(text)
+    if match:
+        try:
+            parsed = date(int(match.group(1)), int(match.group(2)), int(match.group(3))).isoformat()
+        except ValueError:
+            parsed = None
+        return parsed, parsed or match.group(0)
+    match = _DATE_MONTH.search(text)
+    if match:
+        phrase = match.group(0).strip()
+        if match.group(3):
+            months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+            try:
+                parsed = date(int(match.group(3)), months.index(match.group(1)[:3].lower()) + 1,
+                              int(match.group(2))).isoformat()
+            except (ValueError, IndexError):
+                parsed = None
+            return parsed, parsed or phrase
+        return None, phrase
+    match = _WITHIN.search(text) or _RELATIVE.search(text)
+    if match:
+        return None, match.group(0).strip()
+    return None, None
+
+
+def _clean_product(candidate: str) -> str | None:
+    value = candidate.strip(" .;:，。：")
+    value = _PRODUCT_QTY_PREFIX.sub("", value)
+    value = _PRODUCT_VERB.sub("", value)
+    value = _PRODUCT_LEAD.sub("", value).strip(" .;:，。：")
+    value = _PRODUCT_CUT.sub("", value).strip(" .;:，。：-")
+    if not value or len(value) < 2:
+        return None
+    if _BAD_PRODUCT.match(value):
+        return None
+    # 整句或带问句的候选一律不要，宁可留空让用户补。
+    if len(value.split()) > 6:
+        return None
+    return value[:120]
+
+
+def _product(text: str):
+    for pattern in _PRODUCT_PATTERNS:
+        for match in pattern.finditer(text):
+            cleaned = _clean_product(match.group(1))
+            if cleaned:
+                return cleaned
+    return None
+
+
+def _destination(text: str):
+    match = _DEST_AFTER_TERM.search(text)
+    if match:
+        return re.split(r"\s+(?:by|before|within|on|for|with)\b", match.group(1), maxsplit=1, flags=re.IGNORECASE)[0].strip(" .;,:，。：-")[:200] or None
+    match = _DESTINATION.search(text)
+    if not match:
+        return None
+    return re.split(r"\s+(?:by|before|within|on|for|with)\b", match.group(1), maxsplit=1, flags=re.IGNORECASE)[0].strip(" .;,:，。：-")[:200] or None
+
+
+def _specifications(text: str) -> list[str]:
+    found: list[str] = []
+    for pattern in (_SPEC_SIZE, _SPEC_FINISH, _SPEC_LOGO):
+        found.extend(match.group(0).strip() for match in pattern.finditer(text))
+    for match in _SPEC_ZH.finditer(text):
+        value = match.group(0).strip(" .;,:，。：")
+        if len(value) > 2:
+            found.append(value)
+    return list(dict.fromkeys(found))[:6]
+
+
+def _pending(product, quantity, delivery_date, delivery_text, price, trade_term, destination) -> list[str]:
+    items: list[str] = []
+    if not product:
+        items.append("产品型号与规格")
+    if quantity is None:
+        items.append("采购数量")
+    if delivery_date is None:
+        items.append("交货期（需确认具体日期）" if delivery_text else "交货期")
+    if price is None:
+        items.append("目标价格")
+    if trade_term is None:
+        items.append("贸易术语")
+    if not destination:
+        items.append("目的港/收货地")
+    items.append("付款方式")
+    return list(dict.fromkeys(items))
+
+
+def _summary(product, quantity, delivery_date, price_text, trade_term) -> str:
+    parts: list[str] = []
+    if product:
+        parts.append(product)
+    if quantity and quantity[0] is not None:
+        parts.append(f"{quantity[0]} {quantity[1] or ''}".strip())
+    if not parts:
+        parts.append("原文信息不足，需要补充产品与数量")
+    extra: list[str] = []
+    if delivery_date:
+        extra.append(f"期望交期 {delivery_date}")
+    if price_text:
+        extra.append(f"目标价 {price_text}")
+    if trade_term:
+        extra.append(trade_term)
+    return "客户询盘：" + "，".join(parts + extra) + "。"
+
+
+def rule_parse(text: str) -> dict:
+    product = _product(text)
+    quantity = _quantity(text)
+    delivery = _delivery(text)
+    price = _price(text)
+    trade_match = _TRADE_TERM.search(text)
+    trade_term = trade_match.group(1).upper() if trade_match else None
+    destination = _destination(text)
+
+    return {
+        "product": product,
+        "quantity_value": quantity[0],
+        "quantity_unit": quantity[1],
+        "quantity_text": quantity[2],
+        "delivery_date": delivery[0],
+        "delivery_text": delivery[1],
+        "price_value": price[0],
+        "price_currency": price[1],
+        "price_unit": price[2],
+        "price_text": price[3],
+        "trade_term": trade_term,
+        "destination": destination,
+        "specifications": _specifications(text),
+        "intent": _intent(text),
+        "pending_items": _pending(product, quantity[0], delivery[0], delivery[1], price[0], trade_term, destination),
+        "summary": _summary(product, quantity, delivery[0], price[3], trade_term),
+    }

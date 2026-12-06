@@ -1,0 +1,57 @@
+"""Local enterprise evidence and optional generic Zhihu searches, never decision inputs."""
+from app.knowledge.repository import KnowledgeRepository
+from app.knowledge.service import search_documents
+from app.knowledge.schemas import KnowledgeSearchRequest
+from app.experience.schemas import ExperienceSearchRequest
+from app.experience import service as experience_service
+
+INTENT_TERMS = {
+    "QUOTE": ["报价", "询价", "价格", "quote", "quotation"],
+    "SAMPLE": ["样品", "打样", "sample", "规格"],
+    "FOLLOW_UP": ["交期", "订单", "跟进", "delivery"],
+    "ORDER": ["订单", "采购", "规格", "交期", "order"],
+    "OTHER": ["沟通", "询盘", "inquiry"],
+}
+EXPERIENCE_QUERY = {
+    "QUOTE": "外贸 询价 报价 客户沟通",
+    "SAMPLE": "外贸 样品 确认 客户沟通",
+    "FOLLOW_UP": "外贸 交期 订单 跟进 客户沟通",
+    "ORDER": "外贸 采购 规格 交期 客户沟通",
+    "OTHER": "外贸 询盘 邮件 客户沟通",
+}
+
+def knowledge(session, structured):
+    terms = []
+    if structured["product"]:
+        product = structured["product"][:100]
+        terms.append(product)
+    terms += INTENT_TERMS.get(structured["intent"], INTENT_TERMS["OTHER"])
+    if structured["delivery_date"] or structured["delivery_text"]:
+        terms.append("交期")
+    if structured["specifications"]:
+        terms.append("规格")
+    repo = KnowledgeRepository(session)
+    found = {}
+    for term in dict.fromkeys(terms):
+        result = search_documents(repo, KnowledgeSearchRequest(keyword=term, limit=3))
+        for item in result["items"]:
+            if item["match_in_content"] and item["document_id"] not in found:
+                found[item["document_id"]] = item
+    # Prefer real enterprise materials to demo data; demo material is always labelled.
+    return sorted(found.values(), key=lambda x: (x["is_demo"], -x["score"]))[:4]
+
+def experience(structured, customer, settings, use_zhihu):
+    country = (customer or {}).get("country_code")
+    query = EXPERIENCE_QUERY.get(structured["intent"], EXPERIENCE_QUERY["OTHER"])
+    country = country if country in {"DE", "US", "JP"} else None
+    if country:
+        query = {"DE":"德国", "US":"美国", "JP":"日本"}[country] + " " + query
+    request = ExperienceSearchRequest(query=query, country_code=country, limit=3)
+    if not use_zhihu:
+        if not settings.zhihu_demo_fallback or settings.app_env == "production":
+            return [], "NOT_REQUESTED", None
+        result = experience_service.search(request, settings=None)
+        return result["items"], "LOCAL_DEMO", None
+    result = experience_service.search(request, settings=settings)
+    degraded = result["degradation"]
+    return result["items"], "FALLBACK" if degraded["is_degraded"] else "ZHIHU", degraded.get("reason")

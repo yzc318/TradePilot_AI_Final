@@ -1,0 +1,8 @@
+RC6.1 final backend regression (Linux / Python 3.13.5):
+507 passed in 93.58s
+Inquiry targeted subset: 49 passed in 9.08s
+HTTP: 6/6 pages, 6/6 inquiry scenarios, 4/4 rule states
+Launcher readiness probe: PASS
+JavaScript syntax checks: PASS
+Browser GUI: BLOCKED by environment policy, not passed
+Real Zhihu/AI: not attempted; simulated provider tests only

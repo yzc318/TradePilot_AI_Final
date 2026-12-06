@@ -1,0 +1,349 @@
+[
+  {
+    "id": "C01",
+    "scenario": "工作时段且数据齐全",
+    "result": {
+      "status": "BLUE",
+      "data_quality": "verified",
+      "summary": "规则引擎给出了适合联系的判断。",
+      "reason_texts": [
+        "模拟规则：命中客户允许联系时间窗口。",
+        "模拟规则：所需节假日数据与客户偏好均已核对。"
+      ],
+      "reason_codes": [
+        "MOCK_C01"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C01",
+          "detail": "模拟规则：命中客户允许联系时间窗口。",
+          "source": "fixture_only",
+          "verified": true
+        }
+      ],
+      "recommendation": "可按业务流程准备联系；发送前仍需确认客户的最新偏好。",
+      "warnings": [],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T10:00:00+09:00",
+      "timezone": "Asia/Tokyo",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C02",
+    "scenario": "工作时段但节假日信息待核实",
+    "result": {
+      "status": "BLUE",
+      "data_quality": "partial",
+      "summary": "规则状态为 BLUE，但数据未完全核实，不能据此直接发送。",
+      "reason_texts": [
+        "模拟规则：命中客户设置的工作时段。",
+        "模拟规则：节假日数据尚未完成核实。"
+      ],
+      "reason_codes": [
+        "MOCK_C02"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C02",
+          "detail": "模拟规则：命中客户设置的工作时段。",
+          "source": "fixture_only",
+          "verified": false
+        }
+      ],
+      "recommendation": "虽然规则状态为 BLUE，但证据不完整；请先人工核实缺失信息再决定是否发送。",
+      "warnings": [
+        "部分证据尚未核实，不能把缺失信息当成规则通过。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T10:00:00+01:00",
+      "timezone": "Europe/Berlin",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C03",
+    "scenario": "接近营业时段边界",
+    "result": {
+      "status": "YELLOW",
+      "data_quality": "verified",
+      "summary": "规则引擎提示联系时机需要谨慎处理。",
+      "reason_texts": [
+        "模拟规则：计划联系时间接近允许联系窗口的边界。",
+        "模拟规则：建议调整到窗口中段。"
+      ],
+      "reason_codes": [
+        "MOCK_C03"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C03",
+          "detail": "模拟规则：计划联系时间接近允许联系窗口的边界。",
+          "source": "fixture_only",
+          "verified": true
+        }
+      ],
+      "recommendation": "建议改期或人工核实相关条件，不应自动发送。",
+      "warnings": [],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T16:55:00-05:00",
+      "timezone": "America/New_York",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C04",
+    "scenario": "客户偏好缺失",
+    "result": {
+      "status": "YELLOW",
+      "data_quality": "partial",
+      "summary": "规则引擎提示联系时机需要谨慎处理。",
+      "reason_texts": [
+        "模拟规则：客户首选联系时段未填写。",
+        "模拟规则：其他基础时间字段已获取。"
+      ],
+      "reason_codes": [
+        "MOCK_C04"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C04",
+          "detail": "模拟规则：客户首选联系时段未填写。",
+          "source": "fixture_only",
+          "verified": false
+        }
+      ],
+      "recommendation": "建议改期或人工核实相关条件，不应自动发送。",
+      "warnings": [
+        "部分证据尚未核实，不能把缺失信息当成规则通过。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T13:00:00+09:00",
+      "timezone": "Asia/Tokyo",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C05",
+    "scenario": "当地深夜",
+    "result": {
+      "status": "RED",
+      "data_quality": "verified",
+      "summary": "规则引擎判定当前不适合联系。",
+      "reason_texts": [
+        "模拟规则：计划联系时刻不在客户允许联系时段。",
+        "模拟规则：客户设定了禁止夜间联系。"
+      ],
+      "reason_codes": [
+        "MOCK_C05"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C05",
+          "detail": "模拟规则：计划联系时刻不在客户允许联系时段。",
+          "source": "fixture_only",
+          "verified": true
+        }
+      ],
+      "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+      "warnings": [
+        "RED 不允许被 AI、知乎经验或数据缺失覆盖。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T01:30:00-05:00",
+      "timezone": "America/New_York",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C06",
+    "scenario": "规则命中节假日冲突",
+    "result": {
+      "status": "RED",
+      "data_quality": "verified",
+      "summary": "规则引擎判定当前不适合联系。",
+      "reason_texts": [
+        "模拟规则：测试数据库标记与联系计划存在节假日冲突。",
+        "模拟规则：该冲突属于禁止发送条件。"
+      ],
+      "reason_codes": [
+        "MOCK_C06"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C06",
+          "detail": "模拟规则：测试数据库标记与联系计划存在节假日冲突。",
+          "source": "fixture_only",
+          "verified": true
+        }
+      ],
+      "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+      "warnings": [
+        "RED 不允许被 AI、知乎经验或数据缺失覆盖。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T10:00:00+01:00",
+      "timezone": "Europe/Berlin",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C07",
+    "scenario": "明确的客户禁止联系规则",
+    "result": {
+      "status": "RED",
+      "data_quality": "partial",
+      "summary": "规则引擎判定当前不适合联系。",
+      "reason_texts": [
+        "模拟规则：客户档案包含有效的暂勿联系标记。",
+        "模拟规则：假日来源未完全核实，但不能覆盖禁止联系约束。"
+      ],
+      "reason_codes": [
+        "MOCK_C07"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C07",
+          "detail": "模拟规则：客户档案包含有效的暂勿联系标记。",
+          "source": "fixture_only",
+          "verified": false
+        }
+      ],
+      "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+      "warnings": [
+        "部分证据尚未核实，不能把缺失信息当成规则通过。",
+        "RED 不允许被 AI、知乎经验或数据缺失覆盖。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T09:30:00+09:00",
+      "timezone": "Asia/Tokyo",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C08",
+    "scenario": "缺少当地时区",
+    "result": {
+      "status": "UNKNOWN",
+      "data_quality": "unknown",
+      "summary": "现有规则数据不足，暂时无法确认联系时机。",
+      "reason_texts": [
+        "模拟规则：客户所在地时区未核实。",
+        "模拟规则：无法完成基于本地时间的联系窗口校验。"
+      ],
+      "reason_codes": [
+        "MOCK_C08"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C08",
+          "detail": "模拟规则：客户所在地时区未核实。",
+          "source": "fixture_only",
+          "verified": false
+        }
+      ],
+      "recommendation": "暂勿据此发送；请补充规则所需数据后重新判断。",
+      "warnings": [
+        "数据质量未知，不能将未知数据视为无风险。",
+        "UNKNOWN 不表示可以联系。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": null,
+      "timezone": null,
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C09",
+    "scenario": "节假日来源不可用",
+    "result": {
+      "status": "UNKNOWN",
+      "data_quality": "partial",
+      "summary": "现有规则数据不足，暂时无法确认联系时机。",
+      "reason_texts": [
+        "模拟规则：节假日来源暂时不可用。",
+        "模拟规则：当前没有足够信息完成全部判断。"
+      ],
+      "reason_codes": [
+        "MOCK_C09"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C09",
+          "detail": "模拟规则：节假日来源暂时不可用。",
+          "source": "fixture_only",
+          "verified": false
+        }
+      ],
+      "recommendation": "暂勿据此发送；请补充规则所需数据后重新判断。",
+      "warnings": [
+        "部分证据尚未核实，不能把缺失信息当成规则通过。",
+        "UNKNOWN 不表示可以联系。"
+      ],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T11:00:00+01:00",
+      "timezone": "Europe/Berlin",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  },
+  {
+    "id": "C10",
+    "scenario": "规则完整通过且有客户偏好",
+    "result": {
+      "status": "BLUE",
+      "data_quality": "verified",
+      "summary": "规则引擎给出了适合联系的判断。",
+      "reason_texts": [
+        "模拟规则：命中客户确认过的优选联系时段。",
+        "模拟规则：其它必需的约束条件已核实且未发现冲突。"
+      ],
+      "reason_codes": [
+        "MOCK_C10"
+      ],
+      "evidence": [
+        {
+          "code": "MOCK_C10",
+          "detail": "模拟规则：命中客户确认过的优选联系时段。",
+          "source": "fixture_only",
+          "verified": true
+        }
+      ],
+      "recommendation": "可按业务流程准备联系；发送前仍需确认客户的最新偏好。",
+      "warnings": [],
+      "checked_at": "2026-11-21T20:00:00+08:00",
+      "local_datetime": "2026-11-23T11:15:00+09:00",
+      "timezone": "Asia/Tokyo",
+      "rule_version": "V1-MOCK",
+      "ai_narrative": null,
+      "generator": "template",
+      "fallback_code": "AI_DISABLED"
+    }
+  }
+]

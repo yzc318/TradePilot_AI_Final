@@ -1,0 +1,686 @@
+[
+  {
+    "id": "D4-01",
+    "scene": "正常工作时间 + 已核验资料",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_01",
+      "customer_id": "customer_fixture_01",
+      "status": "BLUE",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "WORKDAY_ALLOWED"
+      ],
+      "reasons": [
+        "模拟规则：已确认的正常工作窗口，资料足以支持 BLUE。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_01",
+          "evidence_type": "WORKING_HOURS",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": null,
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-02",
+    "scene": "周末且未获许可",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_02",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "WEEKEND_RESTRICTED"
+      ],
+      "reasons": [
+        "模拟规则：客户当地为周末且缺少可适用的例外许可。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_02",
+          "evidence_type": "WEEKEND_RULE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-03",
+    "scene": "官方节假日证据阻止联系",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_03",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "OFFICIAL_HOLIDAY"
+      ],
+      "reasons": [
+        "模拟规则：后端测试数据标记为地区官方假日，不代表现实日历。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_03",
+          "evidence_type": "OFFICIAL_HOLIDAY_FIXTURE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-04",
+    "scene": "客户明确禁扰 + 缺城市假日资料",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_04",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "partial",
+      "missing_data": [
+        "CITY_HOLIDAY_DATA"
+      ],
+      "reason_codes": [
+        "CUSTOMER_DO_NOT_CONTACT",
+        "HOLIDAY_DATA_MISSING"
+      ],
+      "reasons": [
+        "模拟规则：客户已确认禁扰，即使城市节假日数据缺失也维持 RED。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_04",
+          "evidence_type": "CUSTOMER_NOTE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-05",
+    "scene": "缺地区节假日关键证据",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_05",
+      "customer_id": "customer_fixture_01",
+      "status": "UNKNOWN",
+      "data_quality": "partial",
+      "missing_data": [
+        "CITY_HOLIDAY_DATA"
+      ],
+      "reason_codes": [
+        "HOLIDAY_DATA_MISSING"
+      ],
+      "reasons": [
+        "模拟规则：地区节假日数据不足，无法核实允许联系。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_05",
+          "evidence_type": "OFFICIAL_HOLIDAY_FIXTURE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "UNVERIFIED",
+          "verified_at": null
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": null,
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-06",
+    "scene": "桥假但客户未确认",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_06",
+      "customer_id": "customer_fixture_01",
+      "status": "YELLOW",
+      "data_quality": "partial",
+      "missing_data": [
+        "CUSTOMER_LEAVE_CONFIRMATION"
+      ],
+      "reason_codes": [
+        "BRIDGE_DAY_UNCONFIRMED"
+      ],
+      "reasons": [
+        "模拟规则：存在桥假线索，但客户是否休假未确认。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_06",
+          "evidence_type": "BRIDGE_DAY_HINT",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "UNVERIFIED",
+          "verified_at": null
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-07",
+    "scene": "客户确认桥假休假",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_07",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "CUSTOMER_CONFIRMED_LEAVE"
+      ],
+      "reasons": [
+        "模拟规则：客户明确确认此期间休假。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_07",
+          "evidence_type": "CUSTOMER_NOTE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-08",
+    "scene": "超出已确认工作时间",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_08",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "OUTSIDE_WORKING_HOURS"
+      ],
+      "reasons": [
+        "模拟规则：拟联系时刻位于客户确认工作时段之外。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_08",
+          "evidence_type": "WORKING_HOURS",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-09",
+    "scene": "BLUE + partial 防误判",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_09",
+      "customer_id": "customer_fixture_01",
+      "status": "BLUE",
+      "data_quality": "partial",
+      "missing_data": [
+        "SECONDARY_REFERENCE"
+      ],
+      "reason_codes": [
+        "WORK_HOURS_CONFIRMED",
+        "SECONDARY_DATA_MISSING"
+      ],
+      "reasons": [
+        "模拟规则：规则引擎返回 BLUE，但部分非关键来源未核实。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_09",
+          "evidence_type": "WORKING_HOURS",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": null,
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-10",
+    "scene": "缺客户偏好时不补齐",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_10",
+      "customer_id": "customer_fixture_01",
+      "status": "UNKNOWN",
+      "data_quality": "unknown",
+      "missing_data": [
+        "CUSTOMER_MEMORY"
+      ],
+      "reason_codes": [
+        "CUSTOMER_MEMORY_MISSING"
+      ],
+      "reasons": [
+        "模拟规则：必要客户偏好缺失，不能推断联系许可。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T10:30:00-05:00",
+      "customer_timezone": "America/New_York",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "US",
+      "region_code": "US-NY",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_10",
+          "evidence_type": "CUSTOMER_NOTE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "UNVERIFIED",
+          "verified_at": null
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": null,
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-11",
+    "scene": "日本时区正常窗口",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_11",
+      "customer_id": "customer_fixture_01",
+      "status": "BLUE",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "WORKDAY_ALLOWED"
+      ],
+      "reasons": [
+        "模拟规则：当地已确认工作窗口。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-24T00:30:00+09:00",
+      "customer_timezone": "Asia/Tokyo",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "JP",
+      "region_code": null,
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_11",
+          "evidence_type": "WORKING_HOURS",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": null,
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  },
+  {
+    "id": "D4-12",
+    "scene": "德国客户明确休假",
+    "synthetic": true,
+    "machine_json": {
+      "check_id": "check_d4_12",
+      "customer_id": "customer_fixture_01",
+      "status": "RED",
+      "data_quality": "verified",
+      "missing_data": [],
+      "reason_codes": [
+        "CUSTOMER_CONFIRMED_LEAVE"
+      ],
+      "reasons": [
+        "模拟规则：客户已确认不接受该时段联系。"
+      ],
+      "scheduled_at": "2026-11-23T23:30:00+08:00",
+      "source_timezone": "Asia/Shanghai",
+      "customer_local_datetime": "2026-11-23T16:30:00+01:00",
+      "customer_timezone": "Europe/Berlin",
+      "china_local_datetime": "2026-11-23T23:30:00+08:00",
+      "country_code": "DE",
+      "region_code": "DE-BE",
+      "city_code": null,
+      "tzdata_version": "fixture-only",
+      "rule_version": "ruleset-fixture-v1",
+      "evaluated_at": "2026-11-23T15:30:02Z",
+      "evidence": [
+        {
+          "evidence_id": "ev_d4_12",
+          "evidence_type": "CUSTOMER_NOTE",
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_priority": "SYNTHETIC_TEST_ONLY",
+          "source_id": "synthetic_001",
+          "source_name": "仅供单测的虚构来源",
+          "coverage_scope": "CUSTOMER",
+          "verification_status": "CONFIRMED",
+          "verified_at": "2026-11-23T15:20:00Z"
+        }
+      ],
+      "data_sources": [
+        {
+          "source_type": "SYNTHETIC_BACKEND_FIXTURE",
+          "source_name": "虚构来源（仅供单测）",
+          "coverage_scope": "CUSTOMER",
+          "verified_at": null
+        }
+      ],
+      "recommended_windows": [],
+      "window_unavailable_reason": "模拟数据未提供已核验的未来联系窗口，不能凭空推荐。",
+      "degradation": {
+        "is_degraded": false,
+        "services_unavailable": []
+      }
+    }
+  }
+]

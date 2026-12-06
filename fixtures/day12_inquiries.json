@@ -1,0 +1,38 @@
+[
+  {
+    "id": "quote",
+    "label": "询价 · 纽约",
+    "customer_id": "cus_001",
+    "beijing_datetime": "2026-11-25T23:00",
+    "original_text": "您好，请按下面的需求提供报价。\n产品：铝合金支架\n数量：500 件\n规格：80 × 50 mm\n目标单价：USD 2.30 / 件\n请告知是否可提供阶梯报价。",
+    "expected_fields": {"product":"铝合金支架", "quantity":"500 件", "specification":"80 × 50 mm", "price":"USD 2.30 / 件"},
+    "expected_status": "BLUE"
+  },
+  {
+    "id": "delivery",
+    "label": "交期 · 纽约",
+    "customer_id": "cus_001",
+    "beijing_datetime": "2026-11-26T23:00",
+    "original_text": "Hello, could you confirm the delivery schedule?\nProduct: mounting clips\nQuantity: 1,200 pcs\nRequested delivery: December 20, 2026\nPlease let me know the expected shipping date.",
+    "expected_fields": {"product":"mounting clips", "quantity":"1,200 pcs", "delivery":"December 20, 2026"},
+    "expected_status": "RED"
+  },
+  {
+    "id": "sample",
+    "label": "样品 · 柏林",
+    "customer_id": "cus_002",
+    "beijing_datetime": "2026-12-24T17:00",
+    "original_text": "您好，能先安排样品测试吗？\n产品：不锈钢连接件\n样品要求：3 件，寄往柏林\n请说明样品费和寄送安排。",
+    "expected_fields": {"product":"不锈钢连接件", "sample":"3 件，寄往柏林"},
+    "expected_status": "YELLOW"
+  },
+  {
+    "id": "spec",
+    "label": "规格 · 纽约",
+    "customer_id": "cus_001",
+    "beijing_datetime": "2026-11-22T14:30",
+    "original_text": "Hi, can you supply the following specification?\nProduct: anodized enclosure\nDimensions: 120 x 80 x 35 mm\nPlease confirm which materials are available.",
+    "expected_fields": {"product":"anodized enclosure", "specification":"120 x 80 x 35 mm"},
+    "expected_status": "UNKNOWN"
+  }
+]

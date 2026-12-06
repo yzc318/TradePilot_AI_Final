@@ -1,0 +1,30 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://example.invalid/tradepilot/day4_machine_snapshot_v1_1.schema.json",
+  "title":"TradePilot AI Day4 normalized trusted rule snapshot (draft for backend agreement)",
+  "type":"object",
+  "required":["check_id","customer_id","status","data_quality","reasons","reason_codes","missing_data","rule_version","evidence","recommended_windows"],
+  "properties":{
+    "check_id":{"type":"string","minLength":1,"maxLength":96},
+    "customer_id":{"type":"string","minLength":1,"maxLength":96},
+    "status":{"enum":["BLUE","YELLOW","RED","UNKNOWN"]},
+    "data_quality":{"enum":["verified","partial","unknown"]},
+    "reasons":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"string","minLength":1}},
+    "reason_codes":{"type":"array","maxItems":12,"items":{"type":"string"}},
+    "missing_data":{"type":"array","items":{"type":"string"}},
+    "rule_version":{"type":"string","minLength":1},
+    "scheduled_at":{"type":["string","null"],"format":"date-time"},
+    "customer_local_datetime":{"type":["string","null"],"format":"date-time"},
+    "customer_timezone":{"type":["string","null"]},
+    "china_local_datetime":{"type":["string","null"],"format":"date-time"},
+    "source_timezone":{"type":["string","null"]},
+    "evaluated_at":{"type":["string","null"],"format":"date-time"},
+    "tzdata_version":{"type":["string","null"]},
+    "evidence":{"type":"array","items":{"type":"object"}},
+    "data_sources":{"type":"array","items":{"type":"object"}},
+    "recommended_windows":{"type":"array","items":{"type":"object"}},
+    "window_unavailable_reason":{"type":["string","null"]}
+  },
+  "additionalProperties":true,
+  "$comment":"DRAFT: schema intentionally extensible; require snapshot ownership and downstream business validation before use. This does not certify official holiday evidence."
+}

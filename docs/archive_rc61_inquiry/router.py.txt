@@ -1,0 +1,86 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Query, Request
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_session
+from app.core.responses import ApiResponse, success
+from app.customers.router import get_service
+from app.customers.service import CustomerService
+from app.inquiries import service
+from app.inquiries.repository import InquiryRepository
+from app.inquiries.schemas import (
+    InquiryPage,
+    InquiryParseRequest,
+    InquiryParseResponse,
+    InquiryRecordOut,
+    InquiryStatusPatch,
+    InquiryTimingRequest,
+)
+from app.rules.engine import RuleEngine
+from app.rules.repository import RuleRepository
+
+router = APIRouter(prefix="/api/inquiry", tags=["AI 智能询盘"])
+InquiryId = Annotated[str, Path(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
+
+
+def get_rules(session: Annotated[Session, Depends(get_session)]) -> RuleEngine:
+    return RuleEngine(RuleRepository(session))
+
+
+Rules = Annotated[RuleEngine, Depends(get_rules)]
+Customers = Annotated[CustomerService, Depends(get_service)]
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@router.post(
+    "/parse",
+    response_model=ApiResponse[InquiryParseResponse],
+    description="解析客户询盘文本，抽取产品、数量、交期、价格、贸易术语与待确认项；可选联动客户+时间的时机判断。默认本地原文抽取；可选 AI 受约束表达生成、企业知识库与知乎经验参考。外部服务失败时自动降级并标记 degradation，回复仅为可编辑草稿。",
+)
+def parse_inquiry(body: InquiryParseRequest, request: Request, session: SessionDep, customers: Customers, rules: Rules):
+    return success(
+        service.parse_inquiry(InquiryRepository(session), body, customers, rules, request.app.state.settings),
+        request_id=request.state.request_id,
+    )
+
+
+@router.get("/records", response_model=ApiResponse[InquiryPage])
+def list_inquiries(
+    request: Request,
+    session: SessionDep,
+    customer_id: Annotated[str | None, Query(max_length=64, pattern=r"^[A-Za-z0-9_-]+$")] = None,
+    status: Annotated[str | None, Query(pattern=r"^(NEW|IN_PROGRESS|CLOSED)$")] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return success(
+        service.list_inquiries(InquiryRepository(session), customer_id, status, page, page_size),
+        request_id=request.state.request_id,
+    )
+
+
+@router.get("/records/{inquiry_id}", response_model=ApiResponse[InquiryRecordOut])
+def get_inquiry(inquiry_id: InquiryId, request: Request, session: SessionDep):
+    return success(service.get_inquiry(InquiryRepository(session), inquiry_id), request_id=request.state.request_id)
+
+
+@router.patch("/records/{inquiry_id}/status", response_model=ApiResponse[InquiryRecordOut])
+def patch_status(inquiry_id: InquiryId, body: InquiryStatusPatch, request: Request, session: SessionDep):
+    return success(
+        service.update_status(InquiryRepository(session), inquiry_id, body),
+        request_id=request.state.request_id,
+    )
+
+
+@router.post("/records/{inquiry_id}/timing", response_model=ApiResponse[InquiryRecordOut])
+def recheck_timing(inquiry_id: InquiryId, body: InquiryTimingRequest, request: Request, session: SessionDep, customers: Customers, rules: Rules):
+    return success(
+        service.recheck_timing(InquiryRepository(session), inquiry_id, body, customers, rules),
+        request_id=request.state.request_id,
+    )
+
+
+@router.delete("/records/{inquiry_id}", response_model=ApiResponse[dict])
+def delete_inquiry(inquiry_id: InquiryId, request: Request, session: SessionDep):
+    return success(service.delete_inquiry(InquiryRepository(session), inquiry_id), request_id=request.state.request_id)

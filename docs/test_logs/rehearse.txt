@@ -1,0 +1,48 @@
+健康检查: {'status': 'ok', 'version': '1.0.0', 'time_conversion_ready': True, 'rule_engine_ready': True, 'rule_version': 'ruleset-2026.11-v2', 'deployment_scope': 'LOCAL_SINGLE_USER'}
+场景 1: BLUE / TEMPLATE / 经验 MATCHED / 反馈已保存 / 快照一致
+场景 2: RED / TEMPLATE / 经验 MATCHED / 反馈已保存 / 快照一致
+场景 3: YELLOW / TEMPLATE / 经验 MATCHED / 反馈已保存 / 快照一致
+场景 4: UNKNOWN / TEMPLATE / 经验 MATCHED / 反馈已保存 / 快照一致
+场景 5: UNKNOWN / TEMPLATE / 经验 MATCHED / 反馈已保存 / 快照一致
+[
+  {
+    "scenario": 1,
+    "status": "BLUE",
+    "generation_source": "TEMPLATE",
+    "experience_query_status": "MATCHED",
+    "snapshot_unchanged": true,
+    "feedback_saved": true
+  },
+  {
+    "scenario": 2,
+    "status": "RED",
+    "generation_source": "TEMPLATE",
+    "experience_query_status": "MATCHED",
+    "snapshot_unchanged": true,
+    "feedback_saved": true
+  },
+  {
+    "scenario": 3,
+    "status": "YELLOW",
+    "generation_source": "TEMPLATE",
+    "experience_query_status": "MATCHED",
+    "snapshot_unchanged": true,
+    "feedback_saved": true
+  },
+  {
+    "scenario": 4,
+    "status": "UNKNOWN",
+    "generation_source": "TEMPLATE",
+    "experience_query_status": "MATCHED",
+    "snapshot_unchanged": true,
+    "feedback_saved": true
+  },
+  {
+    "scenario": 5,
+    "status": "UNKNOWN",
+    "generation_source": "TEMPLATE",
+    "experience_query_status": "MATCHED",
+    "snapshot_unchanged": true,
+    "feedback_saved": true
+  }
+]

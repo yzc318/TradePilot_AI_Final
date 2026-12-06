@@ -1,0 +1,47 @@
+import type { Customer } from '../types/customer'
+
+/** 仅供本地演示使用的虚构客户资料，不代表真实客户或联系方式。 */
+export const mockCustomers: Customer[] = [
+  {
+    id: 'cus_001',
+    name: 'Michael Brown',
+    company: 'Northstar Trading',
+    country: '美国',
+    city: '纽约',
+    region: 'New York',
+    timezone: 'America/New_York',
+    email: 'michael@example.com',
+    phone: '+1 212 555 0101',
+    notes: '美国客户演示资料。沟通前应结合实际往来记录确认偏好。',
+    contactPreference: '偏好工作日邮件沟通（演示信息，未核实）',
+    lastContactAt: '2026-11-18T10:00:00+08:00',
+  },
+  {
+    id: 'cus_002',
+    name: 'Sophie Weber',
+    company: 'Weber Handels GmbH',
+    country: '德国',
+    city: '柏林',
+    region: 'Berlin',
+    timezone: 'Europe/Berlin',
+    email: 'sophie@example.com',
+    phone: '+49 30 555 0102',
+    notes: '德国客户演示资料。节假日需要按具体地区和官方数据核实。',
+    contactPreference: '偏好先邮件预约沟通（演示信息，未核实）',
+    lastContactAt: '2026-11-16T16:20:00+08:00',
+  },
+  {
+    id: 'cus_003',
+    name: '田中健太',
+    company: 'TANAKA Commerce',
+    country: '日本',
+    city: '东京',
+    region: 'Tokyo',
+    timezone: 'Asia/Tokyo',
+    email: 'kenta@example.com',
+    phone: '+81 3 5555 0103',
+    notes: '日本客户演示资料。',
+    contactPreference: '偏好简洁、明确的邮件（演示信息，未核实）',
+    lastContactAt: '2026-11-19T09:30:00+08:00',
+  },
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "D4-01",
+    "status": "BLUE",
+    "data_quality": "verified",
+    "reason_codes": [
+      "WORKDAY_ALLOWED"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎给出了适合联系的判断。",
+    "recommendation": "可按业务流程准备联系；发送前仍需确认客户的最新偏好。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-02",
+    "status": "RED",
+    "data_quality": "verified",
+    "reason_codes": [
+      "WEEKEND_RESTRICTED"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-03",
+    "status": "RED",
+    "data_quality": "verified",
+    "reason_codes": [
+      "OFFICIAL_HOLIDAY"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-04",
+    "status": "RED",
+    "data_quality": "partial",
+    "reason_codes": [
+      "CUSTOMER_DO_NOT_CONTACT",
+      "HOLIDAY_DATA_MISSING"
+    ],
+    "missing_data": [
+      "CITY_HOLIDAY_DATA"
+    ],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-05",
+    "status": "UNKNOWN",
+    "data_quality": "partial",
+    "reason_codes": [
+      "HOLIDAY_DATA_MISSING"
+    ],
+    "missing_data": [
+      "CITY_HOLIDAY_DATA"
+    ],
+    "explanation": "现有规则数据不足，暂时无法确认联系时机。",
+    "recommendation": "暂勿据此发送；请补充规则所需数据后重新判断。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-06",
+    "status": "YELLOW",
+    "data_quality": "partial",
+    "reason_codes": [
+      "BRIDGE_DAY_UNCONFIRMED"
+    ],
+    "missing_data": [
+      "CUSTOMER_LEAVE_CONFIRMATION"
+    ],
+    "explanation": "规则引擎提示联系时机需要谨慎处理。",
+    "recommendation": "建议改期或人工核实相关条件，不应自动发送。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-07",
+    "status": "RED",
+    "data_quality": "verified",
+    "reason_codes": [
+      "CUSTOMER_CONFIRMED_LEAVE"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-08",
+    "status": "RED",
+    "data_quality": "verified",
+    "reason_codes": [
+      "OUTSIDE_WORKING_HOURS"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-09",
+    "status": "BLUE",
+    "data_quality": "partial",
+    "reason_codes": [
+      "WORK_HOURS_CONFIRMED",
+      "SECONDARY_DATA_MISSING"
+    ],
+    "missing_data": [
+      "SECONDARY_REFERENCE"
+    ],
+    "explanation": "规则状态为 BLUE，但数据未完全核实，不能据此直接发送。",
+    "recommendation": "虽然规则状态为 BLUE，但证据不完整；请先人工核实缺失信息再决定是否发送。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-10",
+    "status": "UNKNOWN",
+    "data_quality": "unknown",
+    "reason_codes": [
+      "CUSTOMER_MEMORY_MISSING"
+    ],
+    "missing_data": [
+      "CUSTOMER_MEMORY"
+    ],
+    "explanation": "现有规则数据不足，暂时无法确认联系时机。",
+    "recommendation": "暂勿据此发送；请补充规则所需数据后重新判断。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-11",
+    "status": "BLUE",
+    "data_quality": "verified",
+    "reason_codes": [
+      "WORKDAY_ALLOWED"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎给出了适合联系的判断。",
+    "recommendation": "可按业务流程准备联系；发送前仍需确认客户的最新偏好。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  },
+  {
+    "id": "D4-12",
+    "status": "RED",
+    "data_quality": "verified",
+    "reason_codes": [
+      "CUSTOMER_CONFIRMED_LEAVE"
+    ],
+    "missing_data": [],
+    "explanation": "规则引擎判定当前不适合联系。",
+    "recommendation": "请暂缓联系，并由规则引擎重新评估其他时间。",
+    "generation_source": "TEMPLATE",
+    "fallback_code": "AI_BAD_OUTPUT"
+  }
+]

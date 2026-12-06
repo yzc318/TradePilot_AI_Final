@@ -1,0 +1,26 @@
+[
+  {
+    "id": "electronics", "label": "电子配件 · 美国",
+    "product": "USB-C 转接板", "market": "美国", "specification": "双口标准款",
+    "unit": "件", "quantity": 1000, "currency": "USD", "trade_term": "FOB",
+    "target_price": "1.37", "delivery_date": "2026-12-24", "customer_id": "cus_001",
+    "beijing_datetime": "2026-11-25T23:00", "expected_low": "1.4260", "expected_high": "1.5500",
+    "expected_recommended": "1.4880", "expected_basis": "DEMO_COST"
+  },
+  {
+    "id": "custom", "label": "定制加工 · 德国",
+    "product": "铝合金支架", "market": "德国", "specification": "100 mm 标准款",
+    "unit": "件", "quantity": 500, "currency": "EUR", "trade_term": "FOB",
+    "target_price": "12.30", "delivery_date": "2026-12-23", "customer_id": "cus_002",
+    "beijing_datetime": "2026-12-24T17:00", "expected_low": "11.9000", "expected_high": "12.8000",
+    "expected_recommended": "12.2750", "expected_basis": "HISTORY"
+  },
+  {
+    "id": "bulk", "label": "批量采购 · 日本",
+    "product": "不锈钢紧固件", "market": "日本", "specification": "M8 标准款",
+    "unit": "件", "quantity": 3000, "currency": "JPY", "trade_term": "FOB",
+    "target_price": "73", "delivery_date": "2026-12-28", "customer_id": "cus_003",
+    "beijing_datetime": "2026-11-25T09:00", "expected_low": "69.0000", "expected_high": "75.0000",
+    "expected_recommended": "72.0000", "expected_basis": "DEMO_COST"
+  }
+]

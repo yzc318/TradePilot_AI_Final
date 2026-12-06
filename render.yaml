@@ -1,0 +1,35 @@
+# Free, password-protected team DEMO (no persistent disk; do not store business data).
+# To persist SQLite, choose paid compute and attach a disk (see deployment guide).
+services:
+  - type: web
+    name: tradepilot-team-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: cloud_demo
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: '10000'
+      - key: SERVE_FRONTEND
+        value: 'true'
+      - key: SEED_DEMO_DATA
+        value: 'true'
+      - key: DATABASE_URL
+        value: sqlite:////app/backend/data/tradepilot.db
+      - key: CLOUD_DEMO_PASSWORD
+        generateValue: true
+      - key: AI_ENABLED
+        value: 'false'
+      - key: AI_PROVIDER
+        value: zhida
+      - key: AI_MODEL
+        value: zhida-fast-1p5
+      - key: ZHIDA_LOCAL_24H_LIMIT
+        value: '1'
+      - key: ZHIHU_DEMO_FALLBACK
+        value: 'true'

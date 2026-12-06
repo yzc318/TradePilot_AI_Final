@@ -1,0 +1,2041 @@
+{
+  "notice": "正式后端 0004 独立临时演示库实际生成；全部为虚构客户与模板解释，非真实外部 API 输出。后 3 组依次新增未核实、已核实禁扰备注。历史样例 ID 仅用于阅读，不可向其他数据库请求。",
+  "cases": [
+    {
+      "scenario": "normal_workday",
+      "expected_status": "BLUE",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-11-25T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_0ac3bb06d17e487aba91529379662ec0",
+        "customer_id": "cus_001",
+        "scheduled_at": "2026-11-25T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "BLUE",
+        "reason_codes": [
+          "INSIDE_BUSINESS_HOURS"
+        ],
+        "reasons": [
+          "该时段在客户当地工作时间内，且没有命中节假日、客户禁扰或休假等红色事实。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "REGION_HOLIDAY_DATA"
+        ],
+        "customer_local_datetime": "2026-11-25T10:00:00-05:00",
+        "china_local_datetime": "2026-11-25T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "not_holiday",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 3,
+          "local_date": "2026-11-25",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-11-25T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+            "calendar_year": 2026,
+            "jurisdiction": "US",
+            "coverage_scope": "COUNTRY",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "US 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "COUNTRY",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "客户当地处于工作时间内，且未命中任何红色事实，规则判定为可以联系。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.685268Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_4f95c73d0685430998da9932ebdd0188",
+        "check_id": "chk_0ac3bb06d17e487aba91529379662ec0",
+        "status": "BLUE",
+        "explanation": "规则结果支持考虑本次联系安排。 规则命中工作时段。 该时段在客户当地工作时间内，且没有命中节假日、客户禁扰或休假等红色事实。 以规则结论为参考，不代表客户一定愿意回复。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA 核对客户资料后，由用户决定是否联系。",
+        "opening_message": "【演示草稿】Michael Brown，您好，想与您确认一下相关事项，方便时回复即可。",
+        "structured_explanation": {
+          "verdict": "可以联系",
+          "why": [
+            "该时段在客户当地工作时间内，且没有命中节假日、客户禁扰或休假等红色事实。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA"
+          ],
+          "next_step": "核对客户资料后，由用户决定是否联系。"
+        },
+        "fact_refs": [
+          "INSIDE_BUSINESS_HOURS"
+        ],
+        "blocked_actions": [],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.685268Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "规则结果支持考虑本次联系安排。",
+        "human_reason": [
+          "规则命中工作时段。"
+        ],
+        "suggested_opening": "【演示草稿】Michael Brown，您好，想与您确认一下相关事项，方便时回复即可。",
+        "caution": "以规则结论为参考，不代表客户一定愿意回复。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "demo_holiday",
+      "expected_status": "RED",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-11-26T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_3a8aeacb66b04f79853cc3cc4053bc97",
+        "customer_id": "cus_001",
+        "scheduled_at": "2026-11-26T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "RED",
+        "reason_codes": [
+          "OFFICIAL_PUBLIC_HOLIDAY"
+        ],
+        "reasons": [
+          "当天是演示日历中的公共假日（Thanksgiving Day）。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "REGION_HOLIDAY_DATA"
+        ],
+        "customer_local_datetime": "2026-11-26T10:00:00-05:00",
+        "china_local_datetime": "2026-11-26T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "holiday",
+          "holiday_names": [
+            "Thanksgiving Day"
+          ],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 4,
+          "local_date": "2026-11-26",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-11-26T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+            "calendar_year": 2026,
+            "jurisdiction": "US",
+            "coverage_scope": "COUNTRY",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "US 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "COUNTRY",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [
+          {
+            "start_at": "2026-11-27T14:00:00+00:00",
+            "end_at": "2026-11-27T22:00:00+00:00",
+            "customer_local_start": "2026-11-27T09:00:00-05:00",
+            "customer_local_end": "2026-11-27T17:00:00-05:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "US-NY",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+                "calendar_year": 2026,
+                "jurisdiction": "US",
+                "coverage_scope": "COUNTRY",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-11-30T14:00:00+00:00",
+            "end_at": "2026-11-30T22:00:00+00:00",
+            "customer_local_start": "2026-11-30T09:00:00-05:00",
+            "customer_local_end": "2026-11-30T17:00:00-05:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "US-NY",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+                "calendar_year": 2026,
+                "jurisdiction": "US",
+                "coverage_scope": "COUNTRY",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-12-01T14:00:00+00:00",
+            "end_at": "2026-12-01T22:00:00+00:00",
+            "customer_local_start": "2026-12-01T09:00:00-05:00",
+            "customer_local_end": "2026-12-01T17:00:00-05:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "US-NY",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+                "calendar_year": 2026,
+                "jurisdiction": "US",
+                "coverage_scope": "COUNTRY",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-12-02T14:00:00+00:00",
+            "end_at": "2026-12-02T22:00:00+00:00",
+            "customer_local_start": "2026-12-02T09:00:00-05:00",
+            "customer_local_end": "2026-12-02T17:00:00-05:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "US-NY",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+                "calendar_year": 2026,
+                "jurisdiction": "US",
+                "coverage_scope": "COUNTRY",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-12-03T14:00:00+00:00",
+            "end_at": "2026-12-03T22:00:00+00:00",
+            "customer_local_start": "2026-12-03T09:00:00-05:00",
+            "customer_local_end": "2026-12-03T17:00:00-05:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "US-NY",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+                "calendar_year": 2026,
+                "jurisdiction": "US",
+                "coverage_scope": "COUNTRY",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          }
+        ],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "命中客户明确禁扰、客户确认休假或已核实官方公共假日等强事实，规则判定为不建议联系。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.711963Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_41c788b6047546edbe550b474c67fc06",
+        "check_id": "chk_3a8aeacb66b04f79853cc3cc4053bc97",
+        "status": "RED",
+        "explanation": "规则判定本次不宜联系，建议暂缓。 规则命中公共假日记录。 当天是演示日历中的公共假日（Thanksgiving Day）。 暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA 暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "不宜联系",
+          "why": [
+            "当天是演示日历中的公共假日（Thanksgiving Day）。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA"
+          ],
+          "next_step": "暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。"
+        },
+        "fact_refs": [
+          "OFFICIAL_PUBLIC_HOLIDAY"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW",
+          "SCHEDULE_CALL"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.711963Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "规则判定本次不宜联系，建议暂缓。",
+        "human_reason": [
+          "规则命中公共假日记录。"
+        ],
+        "suggested_opening": null,
+        "caution": "暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "bridge_day",
+      "expected_status": "YELLOW",
+      "time_check_request": {
+        "customer_id": "cus_002",
+        "customer_timezone": "Europe/Berlin",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-12-24T17:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_07c6e95de618461ca82339ad7beff49f",
+        "customer_id": "cus_002",
+        "scheduled_at": "2026-12-24T17:00:00+08:00",
+        "customer_timezone": "Europe/Berlin",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "YELLOW",
+        "reason_codes": [
+          "BRIDGE_DAY_UNCONFIRMED_LEAVE"
+        ],
+        "reasons": [
+          "当天为人工标注的桥假（Heiligabend (Brückentag)），客户尚未确认休假，按协议判为谨慎联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED"
+        ],
+        "customer_local_datetime": "2026-12-24T10:00:00+01:00",
+        "china_local_datetime": "2026-12-24T17:00:00+08:00",
+        "country_code": "DE",
+        "region_code": "DE-BE",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "not_holiday",
+          "holiday_names": [
+            "Heiligabend (Brückentag)"
+          ],
+          "coverage_scope": "REGION",
+          "jurisdiction": "DE-BE",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 4,
+          "local_date": "2026-12-24",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": 60.0,
+          "utc_offset_seconds": 3600,
+          "tz_abbreviation": "CET",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-12-24T09:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "DE-BE",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "815ea49d-e9c4-4dd8-ae5e-c827f28090fc",
+            "calendar_year": 2026,
+            "jurisdiction": "DE-BE",
+            "coverage_scope": "REGION",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.berlin.de/sen/inneres/buerger-und-staat/feiertage/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "DE-BE 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.berlin.de/sen/inneres/buerger-und-staat/feiertage/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [
+          {
+            "start_at": "2026-12-28T08:00:00+00:00",
+            "end_at": "2026-12-28T16:00:00+00:00",
+            "customer_local_start": "2026-12-28T09:00:00+01:00",
+            "customer_local_end": "2026-12-28T17:00:00+01:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "DE-BE",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "815ea49d-e9c4-4dd8-ae5e-c827f28090fc",
+                "calendar_year": 2026,
+                "jurisdiction": "DE-BE",
+                "coverage_scope": "REGION",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-12-29T08:00:00+00:00",
+            "end_at": "2026-12-29T16:00:00+00:00",
+            "customer_local_start": "2026-12-29T09:00:00+01:00",
+            "customer_local_end": "2026-12-29T17:00:00+01:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "DE-BE",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "815ea49d-e9c4-4dd8-ae5e-c827f28090fc",
+                "calendar_year": 2026,
+                "jurisdiction": "DE-BE",
+                "coverage_scope": "REGION",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2026-12-30T08:00:00+00:00",
+            "end_at": "2026-12-30T16:00:00+00:00",
+            "customer_local_start": "2026-12-30T09:00:00+01:00",
+            "customer_local_end": "2026-12-30T17:00:00+01:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "DE-BE",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "815ea49d-e9c4-4dd8-ae5e-c827f28090fc",
+                "calendar_year": 2026,
+                "jurisdiction": "DE-BE",
+                "coverage_scope": "REGION",
+                "version": "2026.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2027-01-04T08:00:00+00:00",
+            "end_at": "2027-01-04T16:00:00+00:00",
+            "customer_local_start": "2027-01-04T09:00:00+01:00",
+            "customer_local_end": "2027-01-04T17:00:00+01:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "DE-BE",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "597faff5-0dfd-4589-a971-fc39ccc5fffc",
+                "calendar_year": 2027,
+                "jurisdiction": "DE-BE",
+                "coverage_scope": "REGION",
+                "version": "2027.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          },
+          {
+            "start_at": "2027-01-05T08:00:00+00:00",
+            "end_at": "2027-01-05T16:00:00+00:00",
+            "customer_local_start": "2027-01-05T09:00:00+01:00",
+            "customer_local_end": "2027-01-05T17:00:00+01:00",
+            "status": "BLUE",
+            "data_quality": "partial",
+            "reason_codes": [
+              "INSIDE_BUSINESS_HOURS"
+            ],
+            "evidence": [
+              {
+                "evidence_type": "TIMEZONE_DATABASE",
+                "source_priority": "IANA_TZDATA",
+                "source_id": "2026.2",
+                "iana_version": "2026b"
+              },
+              {
+                "evidence_type": "REGION_CONFIG",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "source_id": "DE-BE",
+                "coverage_scope": "REGION",
+                "data_version": "demo-2026",
+                "verified_at": null
+              },
+              {
+                "evidence_type": "HOLIDAY_CALENDAR",
+                "source_priority": "DEMO_SEED",
+                "is_demo": true,
+                "is_complete": true,
+                "source_id": "597faff5-0dfd-4589-a971-fc39ccc5fffc",
+                "calendar_year": 2027,
+                "jurisdiction": "DE-BE",
+                "coverage_scope": "REGION",
+                "version": "2027.2",
+                "data_source": "demo_seed",
+                "verified_at": null
+              }
+            ]
+          }
+        ],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "当天是桥假且客户尚未确认休假，建议谨慎联系并优先选择替代窗口。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.741212Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_ff9b0b32afb94f45bc5c189abede1ce1",
+        "check_id": "chk_07c6e95de618461ca82339ad7beff49f",
+        "status": "YELLOW",
+        "explanation": "本次安排需要谨慎处理，优先考虑改期。 桥假休假情况尚未确认。 当天为人工标注的桥假（Heiligabend (Brückentag)），客户尚未确认休假，按协议判为谨慎联系。 先确认改期，开场白仅供后续合适时段使用，不建议现在发送。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED 暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。",
+        "opening_message": "【演示草稿】【确认改期后使用】Sophie Weber，您好，想与您确认一个更合适的沟通安排，方便时再交流。",
+        "structured_explanation": {
+          "verdict": "建议改期",
+          "why": [
+            "当天为人工标注的桥假（Heiligabend (Brückentag)），客户尚未确认休假，按协议判为谨慎联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED"
+          ],
+          "next_step": "暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。"
+        },
+        "fact_refs": [
+          "BRIDGE_DAY_UNCONFIRMED_LEAVE"
+        ],
+        "blocked_actions": [],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.741212Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "本次安排需要谨慎处理，优先考虑改期。",
+        "human_reason": [
+          "桥假休假情况尚未确认。"
+        ],
+        "suggested_opening": "【演示草稿】【确认改期后使用】Sophie Weber，您好，想与您确认一个更合适的沟通安排，方便时再交流。",
+        "caution": "先确认改期，开场白仅供后续合适时段使用，不建议现在发送。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "DE-BE"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "815ea49d-e9c4-4dd8-ae5e-c827f28090fc"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "weekend_unconfirmed",
+      "expected_status": "UNKNOWN",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-11-22T14:30:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_56dd6b55bc804c1694220f8257869eff",
+        "customer_id": "cus_001",
+        "scheduled_at": "2026-11-22T14:30:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "UNKNOWN",
+        "reason_codes": [
+          "CUSTOMER_NOTE_MISSING",
+          "LOCAL_WEEKEND",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "reasons": [
+          "该时段属于客户当地周末或非工作时段，且缺少可核验的客户备注，无法确认是否适宜联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "REGION_HOLIDAY_DATA",
+          "CUSTOMER_NOTE_POLICY"
+        ],
+        "customer_local_datetime": "2026-11-22T01:30:00-05:00",
+        "china_local_datetime": "2026-11-22T14:30:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": true,
+          "holiday_status": "not_holiday",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 7,
+          "local_date": "2026-11-22",
+          "local_time": "01:30:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-11-22T06:30:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+            "calendar_year": 2026,
+            "jurisdiction": "US",
+            "coverage_scope": "COUNTRY",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "US 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "COUNTRY",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "该时段属于周末或非工作时段，缺少明确的客户备注，按协议输出 UNKNOWN。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.751745Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_54f1e43bee3846be872484dc0d1c1ea7",
+        "check_id": "chk_56dd6b55bc804c1694220f8257869eff",
+        "status": "UNKNOWN",
+        "explanation": "关键事实不足，目前无法判断是否宜联系。 缺少明确适用的客户备注。 命中当地周末。 关键证据不足。 该时段属于客户当地周末或非工作时段，且缺少可核验的客户备注，无法确认是否适宜联系。 先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA、CUSTOMER_NOTE_POLICY 先补齐缺失资料，再决定是否联系。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "无法判断",
+          "why": [
+            "该时段属于客户当地周末或非工作时段，且缺少可核验的客户备注，无法确认是否适宜联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA、CUSTOMER_NOTE_POLICY"
+          ],
+          "next_step": "先补齐缺失资料，再决定是否联系。"
+        },
+        "fact_refs": [
+          "CUSTOMER_NOTE_MISSING",
+          "LOCAL_WEEKEND",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.751745Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "关键事实不足，目前无法判断是否宜联系。",
+        "human_reason": [
+          "缺少明确适用的客户备注。",
+          "命中当地周末。",
+          "关键证据不足。"
+        ],
+        "suggested_opening": null,
+        "caution": "先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "calendar_missing",
+      "expected_status": "UNKNOWN",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2028-11-23T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_045a49ce20e24f7fbbd401259fa783ed",
+        "customer_id": "cus_001",
+        "scheduled_at": "2028-11-23T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "UNKNOWN",
+        "reason_codes": [
+          "HOLIDAY_DATA_MISSING",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "reasons": [
+          "2028 年 US 的官方节假日数据未核实。",
+          "关键事实不足，无法可靠裁决，按协议输出 UNKNOWN，不推断为可以联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "HOLIDAY_DATA_MISSING"
+        ],
+        "customer_local_datetime": "2028-11-23T10:00:00-05:00",
+        "china_local_datetime": "2028-11-23T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "unknown",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US-NY",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 4,
+          "local_date": "2028-11-23",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2028-11-23T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "缺少已核验的工作时段或节假日事实，当前无法判断是否可以联系。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.761671Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_2d41d578f70a44a48e4909d9ab4a622b",
+        "check_id": "chk_045a49ce20e24f7fbbd401259fa783ed",
+        "status": "UNKNOWN",
+        "explanation": "关键事实不足，目前无法判断是否宜联系。 节假日资料不足。 关键证据不足。 2028 年 US 的官方节假日数据未核实。 关键事实不足，无法可靠裁决，按协议输出 UNKNOWN，不推断为可以联系。 先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、HOLIDAY_DATA_MISSING 先补齐缺失资料，再决定是否联系。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "无法判断",
+          "why": [
+            "2028 年 US 的官方节假日数据未核实。",
+            "关键事实不足，无法可靠裁决，按协议输出 UNKNOWN，不推断为可以联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、HOLIDAY_DATA_MISSING"
+          ],
+          "next_step": "先补齐缺失资料，再决定是否联系。"
+        },
+        "fact_refs": [
+          "HOLIDAY_DATA_MISSING",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.761671Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "关键事实不足，目前无法判断是否宜联系。",
+        "human_reason": [
+          "节假日资料不足。",
+          "关键证据不足。"
+        ],
+        "suggested_opening": null,
+        "caution": "先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "unverified_restriction",
+      "expected_status": "UNKNOWN",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-11-25T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_c0e85c864cf54c9bb994b21884dafa69",
+        "customer_id": "cus_001",
+        "scheduled_at": "2026-11-25T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "UNKNOWN",
+        "reason_codes": [
+          "CUSTOMER_NOTE_MISSING",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "reasons": [
+          "存在尚未核实的客户禁扰、休假或改期备注，应先确认，不能直接推断可联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "REGION_HOLIDAY_DATA",
+          "CUSTOMER_NOTE_POLICY"
+        ],
+        "customer_local_datetime": "2026-11-25T10:00:00-05:00",
+        "china_local_datetime": "2026-11-25T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "not_holiday",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 3,
+          "local_date": "2026-11-25",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-11-25T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+            "calendar_year": 2026,
+            "jurisdiction": "US",
+            "coverage_scope": "COUNTRY",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "US 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "COUNTRY",
+            "verified_at": null
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": null,
+        "advice": null,
+        "explanation": "客户限制性备注尚未核实，暂停推荐联系并请求确认。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.779628Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_665f666374d442f4aaa49518512f3bbe",
+        "check_id": "chk_c0e85c864cf54c9bb994b21884dafa69",
+        "status": "UNKNOWN",
+        "explanation": "关键事实不足，目前无法判断是否宜联系。 缺少明确适用的客户备注。 关键证据不足。 存在尚未核实的客户禁扰、休假或改期备注，应先确认，不能直接推断可联系。 先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA、CUSTOMER_NOTE_POLICY 先补齐缺失资料，再决定是否联系。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "无法判断",
+          "why": [
+            "存在尚未核实的客户禁扰、休假或改期备注，应先确认，不能直接推断可联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA、CUSTOMER_NOTE_POLICY"
+          ],
+          "next_step": "先补齐缺失资料，再决定是否联系。"
+        },
+        "fact_refs": [
+          "CUSTOMER_NOTE_MISSING",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.779628Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "关键事实不足，目前无法判断是否宜联系。",
+        "human_reason": [
+          "缺少明确适用的客户备注。",
+          "关键证据不足。"
+        ],
+        "suggested_opening": null,
+        "caution": "先补齐或核验缺失事实，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "verified_do_not_contact",
+      "expected_status": "RED",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2026-11-25T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_8b938db8137f4234aa4769096133fad1",
+        "customer_id": "cus_001",
+        "scheduled_at": "2026-11-25T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "RED",
+        "reason_codes": [
+          "CUSTOMER_DO_NOT_CONTACT"
+        ],
+        "reasons": [
+          "客户明确禁止在该时段联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "REGION_HOLIDAY_DATA"
+        ],
+        "customer_local_datetime": "2026-11-25T10:00:00-05:00",
+        "china_local_datetime": "2026-11-25T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "not_holiday",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 3,
+          "local_date": "2026-11-25",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2026-11-25T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "is_complete": true,
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8",
+            "calendar_year": 2026,
+            "jurisdiction": "US",
+            "coverage_scope": "COUNTRY",
+            "version": "2026.2",
+            "data_source": "demo_seed",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "CUSTOMER_NOTE",
+            "source_priority": "CUSTOMER_EXPLICIT",
+            "source_id": "mem_0abeefb777dd4ad3824f7b3b2852a126",
+            "note_scope": "ALL",
+            "note_outcome": "DO_NOT_CONTACT",
+            "verified_at": "2026-11-29T12:00:36.789026+00:00"
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "HOLIDAY_CALENDAR",
+            "source_name": "US 2026 年节假日（演示数据）",
+            "is_demo": true,
+            "version": "2026.2",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "COUNTRY",
+            "verified_at": null
+          },
+          {
+            "source_type": "CUSTOMER_NOTE",
+            "source_name": "客户明确备注",
+            "source_url": null,
+            "coverage_scope": "CUSTOMER",
+            "verified_at": "2026-11-29T12:00:36.789026+00:00"
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": "未来 14 天内没有同时满足客户备注与官方节假日约束的工作时段。",
+        "advice": null,
+        "explanation": "命中客户明确禁扰、客户确认休假或已核实官方公共假日等强事实，规则判定为不建议联系。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.813321Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_f4069f076f0f487a9adc4a3e6d079d1a",
+        "check_id": "chk_8b938db8137f4234aa4769096133fad1",
+        "status": "RED",
+        "explanation": "规则判定本次不宜联系，建议暂缓。 命中客户明确禁扰。 客户明确禁止在该时段联系。 暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA 只采用本次规则快照命中的已核验客户偏好，不将未核实备注视为许可。 暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。 当前无可用推荐窗口：未来 14 天内没有同时满足客户备注与官方节假日约束的工作时段。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "不宜联系",
+          "why": [
+            "客户明确禁止在该时段联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、REGION_HOLIDAY_DATA",
+            "只采用本次规则快照命中的已核验客户偏好，不将未核实备注视为许可。"
+          ],
+          "next_step": "暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。 当前无可用推荐窗口：未来 14 天内没有同时满足客户备注与官方节假日约束的工作时段。"
+        },
+        "fact_refs": [
+          "CUSTOMER_DO_NOT_CONTACT"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW",
+          "SCHEDULE_CALL"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.813321Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "规则判定本次不宜联系，建议暂缓。",
+        "human_reason": [
+          "命中客户明确禁扰。"
+        ],
+        "suggested_opening": null,
+        "caution": "暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3",
+          "rule_evidence_4"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "HOLIDAY_CALENDAR",
+            "source_id": "42cb5a3d-80f9-4b0b-8321-8aa34cc917f8"
+          },
+          {
+            "citation_id": "rule_evidence_4",
+            "evidence_index": 3,
+            "evidence_type": "CUSTOMER_NOTE",
+            "source_id": "mem_0abeefb777dd4ad3824f7b3b2852a126"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    },
+    {
+      "scenario": "red_priority_over_missing_calendar",
+      "expected_status": "RED",
+      "time_check_request": {
+        "customer_id": "cus_001",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "scheduled_at": "2028-11-23T23:00:00+08:00"
+      },
+      "rule_snapshot": {
+        "check_id": "chk_7f8a62d3256946a4a9f2c04d124286fb",
+        "customer_id": "cus_001",
+        "scheduled_at": "2028-11-23T23:00:00+08:00",
+        "customer_timezone": "America/New_York",
+        "source_timezone": "Asia/Shanghai",
+        "deadline_at": null,
+        "context": null,
+        "status": "RED",
+        "reason_codes": [
+          "CUSTOMER_DO_NOT_CONTACT"
+        ],
+        "reasons": [
+          "2028 年 US 的官方节假日数据未核实。",
+          "客户明确禁止在该时段联系。"
+        ],
+        "data_quality": "partial",
+        "missing_data": [
+          "DEMO_DATA_NOT_VERIFIED",
+          "HOLIDAY_DATA_MISSING"
+        ],
+        "customer_local_datetime": "2028-11-23T10:00:00-05:00",
+        "china_local_datetime": "2028-11-23T23:00:00+08:00",
+        "country_code": "US",
+        "region_code": "US-NY",
+        "city_code": null,
+        "tzdata_version": "2026.2",
+        "facts": {
+          "working_hours": {
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "is_weekend": false,
+          "holiday_status": "unknown",
+          "holiday_names": [],
+          "coverage_scope": "REGION",
+          "jurisdiction": "US-NY",
+          "time_data_source": "tzdata",
+          "tzdata_version": "2026.2",
+          "iana_version": "2026b",
+          "local_weekday_iso": 4,
+          "local_date": "2028-11-23",
+          "local_time": "10:00:00",
+          "utc_offset_minutes": -300.0,
+          "utc_offset_seconds": -18000,
+          "tz_abbreviation": "EST",
+          "is_daylight_saving": false,
+          "local_time_fold": 0,
+          "utc_datetime": "2028-11-23T15:00:00Z"
+        },
+        "evidence": [
+          {
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_priority": "IANA_TZDATA",
+            "source_id": "2026.2",
+            "iana_version": "2026b"
+          },
+          {
+            "evidence_type": "REGION_CONFIG",
+            "source_priority": "DEMO_SEED",
+            "is_demo": true,
+            "source_id": "US-NY",
+            "coverage_scope": "REGION",
+            "data_version": "demo-2026",
+            "verified_at": null
+          },
+          {
+            "evidence_type": "CUSTOMER_NOTE",
+            "source_priority": "CUSTOMER_EXPLICIT",
+            "source_id": "mem_0abeefb777dd4ad3824f7b3b2852a126",
+            "note_scope": "ALL",
+            "note_outcome": "DO_NOT_CONTACT",
+            "verified_at": "2026-11-29T12:00:36.789026+00:00"
+          }
+        ],
+        "data_sources": [
+          {
+            "source_type": "TIMEZONE_DATABASE",
+            "source_name": "IANA tzdata",
+            "source_url": "https://www.iana.org/time-zones",
+            "coverage_scope": "CUSTOMER",
+            "tzdata_version": "2026.2",
+            "verified_at": null
+          },
+          {
+            "source_type": "REGION_CONFIG",
+            "source_name": "REGION 工作时间配置",
+            "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+            "coverage_scope": "REGION",
+            "verified_at": null
+          },
+          {
+            "source_type": "CUSTOMER_NOTE",
+            "source_name": "客户明确备注",
+            "source_url": null,
+            "coverage_scope": "CUSTOMER",
+            "verified_at": "2026-11-29T12:00:36.789026+00:00"
+          }
+        ],
+        "recommended_windows": [],
+        "window_unavailable_reason": "未来 14 天缺少可核验的地区节假日数据，无法安全推荐。",
+        "advice": null,
+        "explanation": "命中客户明确禁扰、客户确认休假或已核实官方公共假日等强事实，规则判定为不建议联系。",
+        "rule_version": "ruleset-2026.11-v2",
+        "business_spec_version": "1.2",
+        "evaluated_at": "2026-11-29T12:00:36.823406Z",
+        "engine_ready": true,
+        "evaluation_stage": "FULL_RULES",
+        "is_demo": true,
+        "degradation": {
+          "is_degraded": false,
+          "services_unavailable": []
+        }
+      },
+      "advice_response": {
+        "advice_id": "adv_286189e22d754578b2868598ac13a9de",
+        "check_id": "chk_7f8a62d3256946a4a9f2c04d124286fb",
+        "status": "RED",
+        "explanation": "规则判定本次不宜联系，建议暂缓。 命中客户明确禁扰。 2028 年 US 的官方节假日数据未核实。 客户明确禁止在该时段联系。 暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。 演示数据不代表真实客户的营业安排。 缺失数据：DEMO_DATA_NOT_VERIFIED、HOLIDAY_DATA_MISSING 只采用本次规则快照命中的已核验客户偏好，不将未核实备注视为许可。 暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。 当前无可用推荐窗口：未来 14 天缺少可核验的地区节假日数据，无法安全推荐。",
+        "opening_message": null,
+        "structured_explanation": {
+          "verdict": "不宜联系",
+          "why": [
+            "2028 年 US 的官方节假日数据未核实。",
+            "客户明确禁止在该时段联系。"
+          ],
+          "data_limits": [
+            "演示数据不代表真实客户的营业安排。",
+            "缺失数据：DEMO_DATA_NOT_VERIFIED、HOLIDAY_DATA_MISSING",
+            "只采用本次规则快照命中的已核验客户偏好，不将未核实备注视为许可。"
+          ],
+          "next_step": "暂缓当前联系安排，查看后端推荐窗口；确认后重新判断。 当前无可用推荐窗口：未来 14 天缺少可核验的地区节假日数据，无法安全推荐。"
+        },
+        "fact_refs": [
+          "CUSTOMER_DO_NOT_CONTACT"
+        ],
+        "blocked_actions": [
+          "CONTACT_NOW",
+          "SCHEDULE_CALL"
+        ],
+        "snapshot": {
+          "rule_version": "ruleset-2026.11-v2",
+          "evaluated_at": "2026-11-29T12:00:36.823406Z",
+          "data_quality": "partial",
+          "is_demo": true
+        },
+        "read_only": true,
+        "generation_source": "TEMPLATE",
+        "degradation": {
+          "is_degraded": true,
+          "services_unavailable": [
+            "AI_SERVICE"
+          ],
+          "reason": "AI_SERVICE_UNAVAILABLE"
+        },
+        "decision_summary": "规则判定本次不宜联系，建议暂缓。",
+        "human_reason": [
+          "命中客户明确禁扰。"
+        ],
+        "suggested_opening": null,
+        "caution": "暂缓联系，不生成联系开场白。 本结果及草稿仅为演示，不用于真实客户触达。 数据尚未完整核验。",
+        "citation_ids": [
+          "rule_evidence_1",
+          "rule_evidence_2",
+          "rule_evidence_3"
+        ],
+        "citations": [
+          {
+            "citation_id": "rule_evidence_1",
+            "evidence_index": 0,
+            "evidence_type": "TIMEZONE_DATABASE",
+            "source_id": "2026.2"
+          },
+          {
+            "citation_id": "rule_evidence_2",
+            "evidence_index": 1,
+            "evidence_type": "REGION_CONFIG",
+            "source_id": "US-NY"
+          },
+          {
+            "citation_id": "rule_evidence_3",
+            "evidence_index": 2,
+            "evidence_type": "CUSTOMER_NOTE",
+            "source_id": "mem_0abeefb777dd4ad3824f7b3b2852a126"
+          }
+        ],
+        "prompt_version": "tradepilot-ai-prompt-v4.0-day9",
+        "fallback_code": "AI_DISABLED"
+      }
+    }
+  ]
+}

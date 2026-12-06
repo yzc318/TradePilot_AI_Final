@@ -1,0 +1,317 @@
+from app.core.errors import InquiryNotFound
+from app.core.responses import utc_now
+from app.inquiries import parser
+from app.inquiries import generation, references
+from app.timing.timezone import to_local
+from datetime import datetime
+import re
+from app.inquiries.repository import InquiryRepository
+from app.inquiries.schemas import InquiryParseRequest, InquiryStatusPatch, InquiryTimingRequest
+from app.rules.engine import RuleEngine
+from app.rules.reason_codes import RULE_VERSION
+
+REPLY_NOTE = "询盘解析仅抽取原文信息，缺失字段列为待确认项；回复为可编辑草稿，不会自动发送。"
+
+
+def _extract(text: str, settings, degradation: dict) -> tuple[dict, str]:
+    # All business facts originate from the local parser. No raw inquiry is sent to providers.
+    return parser.rule_parse(text), "RULE"
+
+
+def _to_structured(parsed: dict) -> dict:
+    return {
+        "intent": parsed.get("intent") or "OTHER",
+        "product": parsed.get("product"),
+        "quantity": {
+            "value": parsed.get("quantity_value"),
+            "unit": parsed.get("quantity_unit"),
+            "text": parsed.get("quantity_text"),
+        },
+        "delivery_date": parsed.get("delivery_date"),
+        "delivery_text": parsed.get("delivery_text"),
+        "price": {
+            "value": parsed.get("price_value"),
+            "currency": parsed.get("price_currency"),
+            "unit": parsed.get("price_unit"),
+            "text": parsed.get("price_text"),
+        },
+        "trade_term": parsed.get("trade_term"),
+        "destination": parsed.get("destination"),
+        "specifications": list(parsed.get("specifications") or []),
+        "summary": parsed.get("summary") or "",
+    }
+
+
+
+def _timing(customer: dict, scheduled_at, rules: RuleEngine, deadline_at=None) -> dict:
+    evaluation = rules.evaluate(customer, scheduled_at, context=None)
+    windows = evaluation["recommended_windows"]
+    unavailable = evaluation["window_unavailable_reason"]
+    if deadline_at is not None and windows:
+        clipped = []
+        for window in windows:
+            if datetime.fromisoformat(window["start_at"]) >= deadline_at:
+                continue
+            if datetime.fromisoformat(window["end_at"]) > deadline_at:
+                window = window | {"end_at": deadline_at.isoformat(),
+                    "customer_local_end": to_local(deadline_at, customer["customer_timezone"])["datetime"]}
+            clipped.append(window)
+        windows = clipped
+        if not windows:
+            unavailable = "截止时间前没有可安全推荐的联系窗口。"
+    return {
+        "status": evaluation["status"],
+        "reason_codes": evaluation["reason_codes"],
+        "reasons": evaluation["reasons"],
+        "recommended_windows": windows,
+        "window_unavailable_reason": unavailable,
+        "rule_version": RULE_VERSION,
+        "evaluated_at": utc_now(),
+        "customer_id": customer["customer_id"],
+        "customer_timezone": customer["customer_timezone"],
+        "scheduled_at": scheduled_at.isoformat(),
+        "customer_local_datetime": to_local(scheduled_at, customer["customer_timezone"])["datetime"],
+        "is_demo": bool(customer.get("is_demo")),
+        "data_quality": evaluation["data_quality"],
+        "missing_data": evaluation["missing_data"],
+    }
+
+
+INTENT_NAMES = {"QUOTE":"询价", "SAMPLE":"样品", "FOLLOW_UP":"订单跟进", "ORDER":"采购", "OTHER":"询盘"}
+PENDING_EN = {
+    "产品型号与规格": "the product model and specifications",
+    "采购数量": "the required quantity",
+    "交货期（需确认具体日期）": "the exact requested delivery date",
+    "交货期": "the requested delivery date",
+    "目标价格": "your target price and currency, if applicable",
+    "贸易术语": "the preferred Incoterms",
+    "目的港/收货地": "the destination or delivery address",
+    "付款方式": "the preferred payment terms",
+    "产品规格": "the detailed product specifications",
+    "样品要求": "the sample specifications and testing requirements",
+    "订单编号": "the order reference",
+    "最小起订量": "the expected order quantity for MOQ confirmation",
+}
+
+def _language(text, requested):
+    if requested != "auto":
+        return requested
+    return "zh" if len(re.findall(r"[\u4e00-\u9fff]", text)) >= 4 else "en"
+
+
+def _facts(structured, language):
+    q, price = structured["quantity"], structured["price"]
+    vals = [
+        ("产品", "Product", structured["product"]),
+        ("客户提出的数量", "Requested quantity", q["text"] or (str(q["value"]) + " " + (q["unit"] or "") if q["value"] is not None else None)),
+        ("客户提及交期", "Requested timing", structured["delivery_text"] or structured["delivery_date"]),
+        ("客户提及价格", "Price mentioned in your inquiry", price["text"]),
+        ("贸易术语", "Incoterms", structured["trade_term"]),
+        ("目的地", "Destination", structured["destination"]),
+        ("规格", "Specifications", " / ".join(structured["specifications"])),
+    ]
+    return [f"{zh if language == 'zh' else en}: {value}" for zh, en, value in vals if value]
+
+
+def _reply(structured, pending_items, customer, timing, language, choice):
+    intent = structured["intent"]
+    facts = _facts(structured, language)
+    if language == "en":
+        lead = {"QUOTE":"Thank you for your request for a quotation.",
+                "SAMPLE":"Thank you for your interest in samples.",
+                "FOLLOW_UP":"Thank you for following up on your order.",
+                "ORDER":"Thank you for sharing your purchasing requirements."}.get(intent, "Thank you for your inquiry.")
+        greeting = "Hello,"
+        fact_block = ["We understand the following from your inquiry (please correct us if needed):", *["- " + v for v in facts]] if facts else []
+        asks = [PENDING_EN.get(p, "any remaining order requirements") for p in pending_items]
+        ask_block = ["Could you please confirm the following details?", *["- " + v for v in dict.fromkeys(asks)]] if asks else []
+        close = ("We will review the details and confirm the available options after verification. "
+                 "No price, stock availability or delivery date is confirmed by this message.\n\nBest regards,")
+        subject = {"QUOTE":"Re: Request for quotation", "SAMPLE":"Re: Sample inquiry", "FOLLOW_UP":"Re: Order follow-up", "ORDER":"Re: Purchase inquiry"}.get(intent, "Re: Your inquiry")
+    else:
+        greeting = "您好："
+        lead = {"QUOTE":"感谢您的询价。", "SAMPLE":"感谢您的样品咨询。", "FOLLOW_UP":"感谢您的订单跟进。", "ORDER":"感谢您的采购咨询。"}.get(intent, "感谢您的询盘。")
+        fact_block = ["我们从您的询盘中了解到以下信息，如有偏差请指正：", *["· " + v for v in facts]] if facts else []
+        ask_block = ["为便于进一步确认，请补充以下信息：", *["· " + v for v in pending_items]] if pending_items else []
+        close = "我们将在核实资料后确认可提供的方案。本邮件不构成价格、库存或交期承诺。\n\n（草稿，请人工核对后发送。）"
+        subject = f"关于{INTENT_NAMES[intent]}的回复"
+    blocks = [fact_block, ask_block] if choice != "B" else [ask_block, fact_block]
+    if choice == "C" and facts:
+        # Keep all extracted facts visible, but use compact language.
+        blocks = [[("已记录：" if language == "zh" else "Noted: ") + "；".join(facts)], ask_block]
+    return {"subject":subject, "body":"\n\n".join([greeting, lead] + ["\n".join(b) for b in blocks if b] + [close]),
+            "language":language, "editable":True}
+
+
+def _summary(structured, choice):
+    intent = INTENT_NAMES[structured["intent"]]
+    facts = _facts(structured, "zh")
+    facts_text = "；".join(facts) if facts else "原文缺少可可靠提取的业务信息"
+    if choice == "B":
+        return f"客户{intent}，需优先确认缺项。已提取：{facts_text}。"
+    if choice == "C":
+        return f"{intent}｜{facts_text}。"
+    return f"客户{intent}需求：{facts_text}。"
+
+
+def _cautions(structured, timing, choice, kb, exp):
+    notes = ["只复述客户原文中提及的需求；价格、库存、产能和交期须人工核实，不构成承诺。",
+             "核对规格、数量、币种、贸易术语及付款方式后再发送。"]
+    if structured["intent"] == "SAMPLE":
+        notes.append("确认样品规格、测试用途、样品费和运费；不要承诺免费样品。")
+    if structured["intent"] == "FOLLOW_UP":
+        notes.append("核对订单编号和实际履约进度，不把客户提及的日期视作已确认的发货记录。")
+    if timing:
+        if timing["status"] == "RED":
+            notes.append("RED：后端规则提示当前不宜联系；请查看推荐窗口。")
+        elif timing["status"] == "UNKNOWN":
+            notes.append("UNKNOWN：资料不足，不代表可以联系；先核对缺失资料。")
+        elif timing["status"] == "YELLOW":
+            notes.append("YELLOW：谨慎联系，先核查规则原因及客户偏好。")
+        else:
+            notes.append("BLUE：仅为后端规则结果，不代表客户一定愿意回复。")
+        if timing["is_demo"] or timing["missing_data"]:
+            notes.append("演示或不完整规则数据不能作为真实客户触达许可。")
+    else:
+        notes.append("尚未执行联系时机判断；关联客户并设置时间后再判断。")
+    if kb:
+        notes.append("企业知识库只提供原文参考，演示资料不代表真实企业政策；请核对版本。")
+    if exp:
+        notes.append("知乎或本地经验均未核验，不作为商业事实、节假日或规则证据。")
+    if choice == "B":
+        notes = notes[1:2] + notes[:1] + notes[2:]
+    elif choice == "C":
+        notes = notes[2:] + notes[:2]
+    return notes
+
+
+def _generate(repository, body, structured, pending_items, customer, timing, settings, degradation):
+    from app.advice.provider import AIError, generate_json
+    language = _language(body.inquiry_text, body.reply_language)
+    kb, exp = [], []
+    kb_status, exp_status = "NOT_REQUESTED", "NOT_REQUESTED"
+    fallback = None
+    if body.use_knowledge:
+        try:
+            kb = references.knowledge(repository.session, structured)
+            kb_status = "MATCHED" if kb else "NO_MATCH"
+        except Exception:
+            kb_status = "UNAVAILABLE"
+            degradation["services_unavailable"].append("KNOWLEDGE_UNAVAILABLE")
+    try:
+        exp, exp_status, reason = references.experience(structured, customer, settings, body.use_zhihu)
+        if reason:
+            degradation["services_unavailable"].append("ZHIHU_SEARCH:" + reason)
+    except Exception:
+        exp_status = "UNAVAILABLE"
+        degradation["services_unavailable"].append("ZHIHU_SEARCH_UNAVAILABLE")
+    choice = "B" if structured["intent"] in {"SAMPLE", "FOLLOW_UP"} else "A" if structured["product"] else "C"
+    source = "TEMPLATE"
+    if body.use_ai:
+        try:
+            if not settings.ai_enabled:
+                raise AIError("AI_DISABLED")
+            choice = generation.choose(generate_json(settings, generation.messages_for(structured, language, kb, exp)))
+            source = "AI"
+        except AIError as exc:
+            fallback = exc.code
+        except Exception:
+            fallback = "AI_UNAVAILABLE"
+        if fallback:
+            degradation["services_unavailable"].append("AI_REPLY:" + fallback)
+    degradation["is_degraded"] = bool(degradation["services_unavailable"])
+    structured["summary"] = _summary(structured, choice)
+    reply = _reply(structured, pending_items, customer, timing, language, choice)
+    return {**reply, "source":source, "summary_source":"AI" if source == "AI" else "RULE",
+            "cautions":_cautions(structured, timing, choice, kb, exp),
+            "knowledge_references":kb, "knowledge_status":kb_status,
+            "experience_references":exp, "experience_status":exp_status,
+            "fallback_code":fallback, "prompt_version":generation.PROMPT_VERSION, "choice":choice}
+
+
+def parse_inquiry(repository: InquiryRepository, body: InquiryParseRequest, customers, rules: RuleEngine, settings) -> dict:
+    customer = customers.get(body.customer_id) if body.customer_id else None
+    degradation = {"is_degraded": False, "services_unavailable": []}
+    parsed, parse_source = _extract(body.inquiry_text, settings, degradation)
+    structured = _to_structured(parsed)
+    pending_items = list(parsed.get("pending_items") or [])
+    timing = _timing(customer, body.scheduled_at, rules) if customer and body.scheduled_at else None
+    if not structured["specifications"] and "产品型号与规格" not in pending_items:
+        pending_items.append("产品规格")
+    if structured["intent"] == "SAMPLE":
+        pending_items.append("样品要求")
+    if structured["intent"] == "FOLLOW_UP":
+        pending_items.append("订单编号")
+    if re.search(r"\bMOQ\b|最小起订量", body.inquiry_text, re.IGNORECASE):
+        pending_items.append("最小起订量")
+    pending_items = list(dict.fromkeys(pending_items))
+    reply = _generate(repository, body, structured, pending_items, customer, timing, settings, degradation)
+
+    record = None
+    if body.save:
+        record = repository.create({
+            "customer_id": customer["customer_id"] if customer else None,
+            "customer_name": customer["name"] if customer else None,
+            "raw_text": body.inquiry_text,
+            "product": structured["product"],
+            "quantity_value": structured["quantity"]["value"],
+            "quantity_unit": structured["quantity"]["unit"],
+            "delivery_date": structured["delivery_date"],
+            "trade_term": structured["trade_term"],
+            "summary": structured["summary"],
+            "structured": structured,
+            "pending_items": pending_items,
+            "reply_draft": reply,
+            "timing_snapshot": timing or {},
+            "parse_source": parse_source,
+            "status": "NEW",
+            "is_demo": bool(customer and customer.get("is_demo")),
+        })
+
+    return {
+        "inquiry_id": record["inquiry_id"] if record else None,
+        "parse_source": parse_source,
+        "degradation": degradation,
+        "structured": structured,
+        "pending_items": pending_items,
+        "timing": timing,
+        "reply_draft": reply,
+        "note": REPLY_NOTE,
+        "created_at": record["created_at"] if record else None,
+    }
+
+
+def list_inquiries(repository: InquiryRepository, customer_id: str | None, status: str | None, page: int, page_size: int) -> dict:
+    items, total = repository.list(customer_id, status, page, page_size)
+    return {"items": items, "page": page, "page_size": page_size, "total": total}
+
+
+def get_inquiry(repository: InquiryRepository, inquiry_id: str) -> dict:
+    record = repository.get(inquiry_id)
+    if record is None:
+        raise InquiryNotFound()
+    return record
+
+
+def update_status(repository: InquiryRepository, inquiry_id: str, body: InquiryStatusPatch) -> dict:
+    record = repository.update_status(inquiry_id, body.status)
+    if record is None:
+        raise InquiryNotFound()
+    return record
+
+
+def recheck_timing(repository: InquiryRepository, inquiry_id: str, body: InquiryTimingRequest, customers, rules: RuleEngine) -> dict:
+    if repository.get(inquiry_id) is None:
+        raise InquiryNotFound()
+    customer = customers.get(body.customer_id)
+    timing = _timing(customer, body.scheduled_at, rules, body.deadline_at)
+    record = repository.update_timing(inquiry_id, timing)
+    if record is None:
+        raise InquiryNotFound()
+    return record
+
+
+def delete_inquiry(repository: InquiryRepository, inquiry_id: str) -> dict:
+    if not repository.delete(inquiry_id):
+        raise InquiryNotFound()
+    return {"inquiry_id": inquiry_id, "deleted": True}

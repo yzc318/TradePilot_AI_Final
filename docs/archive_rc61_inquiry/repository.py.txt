@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.models import Inquiry
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _to_dict(row: Inquiry) -> dict:
+    return {
+        "inquiry_id": row.id,
+        "customer_id": row.customer_id,
+        "customer_name": row.customer_name,
+        "raw_text": row.raw_text,
+        "product": row.product,
+        "quantity_value": row.quantity_value,
+        "quantity_unit": row.quantity_unit,
+        "delivery_date": row.delivery_date,
+        "trade_term": row.trade_term,
+        "summary": row.summary,
+        "structured": row.structured or {},
+        "pending_items": list(row.pending_items or []),
+        "reply_draft": row.reply_draft or {},
+        "timing_snapshot": row.timing_snapshot or {},
+        "parse_source": row.parse_source,
+        "status": row.status,
+        "is_demo": row.is_demo,
+        "created_at": row.created_at,
+        "updated_at": row.updated_at,
+    }
+
+
+class InquiryRepository:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def create(self, data: dict) -> dict:
+        now = _utc_now()
+        row = Inquiry(id=f"inq_{uuid4().hex}", created_at=now, updated_at=now, **data)
+        self.session.add(row)
+        self.session.commit()
+        self.session.refresh(row)
+        return _to_dict(row)
+
+    def get(self, inquiry_id: str) -> dict | None:
+        row = self.session.get(Inquiry, inquiry_id)
+        return _to_dict(row) if row else None
+
+    def list(self, customer_id: str | None, status: str | None, page: int, page_size: int) -> tuple[list[dict], int]:
+        stmt = select(Inquiry)
+        count_stmt = select(func.count()).select_from(Inquiry)
+        if customer_id:
+            stmt = stmt.where(Inquiry.customer_id == customer_id)
+            count_stmt = count_stmt.where(Inquiry.customer_id == customer_id)
+        if status:
+            stmt = stmt.where(Inquiry.status == status)
+            count_stmt = count_stmt.where(Inquiry.status == status)
+        total = self.session.scalar(count_stmt) or 0
+        rows = self.session.scalars(
+            stmt.order_by(Inquiry.created_at.desc(), Inquiry.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+        return [_to_dict(row) for row in rows], total
+
+    def update_status(self, inquiry_id: str, status: str) -> dict | None:
+        row = self.session.get(Inquiry, inquiry_id)
+        if row is None:
+            return None
+        row.status = status
+        row.updated_at = _utc_now()
+        self.session.commit()
+        self.session.refresh(row)
+        return _to_dict(row)
+
+    def update_timing(self, inquiry_id: str, snapshot: dict) -> dict | None:
+        row = self.session.get(Inquiry, inquiry_id)
+        if row is None:
+            return None
+        row.timing_snapshot = snapshot
+        row.updated_at = _utc_now()
+        self.session.commit()
+        self.session.refresh(row)
+        return _to_dict(row)
+
+    def delete(self, inquiry_id: str) -> bool:
+        row = self.session.get(Inquiry, inquiry_id)
+        if row is None:
+            return False
+        self.session.delete(row)
+        self.session.commit()
+        return True
